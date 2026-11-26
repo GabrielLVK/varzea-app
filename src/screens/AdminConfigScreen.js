@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { Alert, StyleSheet, Switch, View } from 'react-native';
 
 import { Button } from '../components/atoms/Button';
@@ -22,8 +23,21 @@ export function AdminConfigScreen() {
 
   useEffect(() => {
     configurarNotificacoes();
-    obterPreferencias().then(setPrefs);
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      let ativo = true;
+      obterPreferencias().then(preferencias => {
+        if (ativo) setPrefs(preferencias);
+      }).catch(e => {
+        if (ativo) setErro(e.message);
+      });
+      return () => {
+        ativo = false;
+      };
+    }, []),
+  );
 
   async function mudar(id, valor) {
     setErro(null);
@@ -55,7 +69,7 @@ export function AdminConfigScreen() {
     setOcupado(true);
     try {
       await enviarAvisoLocal({
-        titulo: 'Copa Várzea 2026',
+        titulo: 'VárzeaApp',
         corpo: 'Avisos do campeonato estão ligados neste aparelho.',
       });
       Alert.alert('Aviso agendado', 'Em instantes ele aparece na bandeja do sistema.');

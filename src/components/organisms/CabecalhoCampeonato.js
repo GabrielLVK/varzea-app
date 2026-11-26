@@ -1,7 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { Animated, Easing, Image, Pressable, StyleSheet, View } from 'react-native';
 
-import { imagens } from '../../constants/imagens';
+import { fonteImagem, imagens } from '../../constants/imagens';
+import { obterCampeonatoAtivo } from '../../services/campeonato';
 import { cores, espacamentos, raios } from '../../theme';
 import { IconButton } from '../atoms/IconButton';
 import { Icone } from '../atoms/Icone';
@@ -47,17 +49,41 @@ export function CabecalhoCampeonato({
   subtitulo = 'Visão do Torcedor',
   status,
   onAbrirAdmin,
+  onVoltar,
   onNotificacoes,
   acaoDireita,
 }) {
+  const [campeonato, setCampeonato] = useState(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      let ativo = true;
+      obterCampeonatoAtivo().then(item => {
+        if (ativo) setCampeonato(item);
+      }).catch(erro => {
+        console.warn('Não foi possível carregar o campeonato ativo:', erro);
+      });
+      return () => {
+        ativo = false;
+      };
+    }, []),
+  );
+
+  const tituloExibido =
+    titulo === 'Copa Várzea 2026' ? campeonato?.nome ?? titulo : titulo;
+  const logo =
+    titulo === 'Copa Várzea 2026'
+      ? fonteImagem(campeonato?.logo) ?? imagens.copa
+      : imagens.copa;
+
   return (
     <View style={styles.cabecalho}>
       <View style={styles.linhaTopo}>
         <View style={styles.identidade}>
           <View style={styles.moldura}>
             <Image
-              source={imagens.copa}
-              accessibilityLabel="Escudo da Copa Várzea 2026"
+              source={logo}
+              accessibilityLabel={`Logo de ${tituloExibido}`}
               resizeMode="contain"
               style={styles.escudo}
             />
@@ -65,7 +91,7 @@ export function CabecalhoCampeonato({
 
           <View style={styles.textos}>
             <Label variante="titulo" cor={cores.sobrePrimaria}>
-              {titulo}
+              {tituloExibido}
             </Label>
             <Label variante="legenda" cor="rgba(255, 255, 255, 0.72)">
               {subtitulo}
@@ -78,6 +104,19 @@ export function CabecalhoCampeonato({
       <View style={styles.linhaAcoes}>
         <View style={styles.acoes}>
           {acaoDireita}
+
+          {onVoltar ? (
+            <Pressable
+              onPress={onVoltar}
+              accessibilityRole="button"
+              accessibilityLabel="Voltar para a lista de campeonatos"
+              style={({ pressed }) => [styles.botaoAdmin, pressed && styles.pressionado]}>
+              <Icone nome="ArrowLeft" tamanho={16} cor={cores.sobrePrimaria} />
+              <Label variante="legenda" cor={cores.sobrePrimaria} style={styles.textoAdmin}>
+                Campeonatos
+              </Label>
+            </Pressable>
+          ) : null}
 
           {onAbrirAdmin ? (
             <Pressable
@@ -153,6 +192,7 @@ const styles = StyleSheet.create({
   },
   acoes: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'flex-start',
     gap: espacamentos.sm,

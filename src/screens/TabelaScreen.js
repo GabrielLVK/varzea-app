@@ -7,6 +7,7 @@ import { NavChips } from '../components/organisms/NavChips';
 import { TabelaClassificacao } from '../components/organisms/TabelaClassificacao';
 import { TorcedorTemplate } from '../components/templates/TorcedorTemplate';
 import { listarClassificacao } from '../services/estatistica';
+import { voltarAoHub } from '../navigation/acoes';
 
 export function TabelaScreen({ navigation }) {
   const [linhas, setLinhas] = useState([]);
@@ -41,6 +42,7 @@ export function TabelaScreen({ navigation }) {
   const cabecalho = (
     <CabecalhoCampeonato
       status="Fase de Grupos · Grupo A"
+      onVoltar={() => voltarAoHub(navigation)}
       onAbrirAdmin={() => navigation.navigate('AdminLogin')}
       onNotificacoes={() =>
         Alert.alert('Notificações', 'Nenhum aviso novo no momento.')

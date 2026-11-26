@@ -22,7 +22,7 @@ export function AdminLoginScreen({ navigation }) {
       const temSessao = await sessaoAtiva();
       if (!ativo) return;
       if (temSessao) {
-        navigation.replace('AdminArea');
+        navigation.replace('AdminCampeonatos');
       } else {
         setVerificandoSessao(false);
       }
@@ -39,7 +39,7 @@ export function AdminLoginScreen({ navigation }) {
     setErro(null);
     try {
       await login(usuario, senha);
-      navigation.replace('AdminArea');
+      navigation.replace('AdminCampeonatos');
     } catch (e) {
       setErro(e.message);
     } finally {
@@ -87,7 +87,7 @@ export function AdminLoginScreen({ navigation }) {
           title="Voltar para a Visão do Torcedor"
           variante="fantasma"
           icone="ArrowLeft"
-          onPress={() => navigation.navigate('Torcedor')}
+          onPress={() => navigation.navigate('Campeonatos')}
         />
       }>
       <LoginAdminForm onSubmit={handleLogin} carregando={carregando} erro={erro} />

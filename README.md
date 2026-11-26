@@ -1,8 +1,8 @@
-# VárzeaApp — Copa Várzea 2026 (Expo)
+# VárzeaApp — Campeonatos (Expo)
 
-App mobile do campeonato de várzea, com **visão do torcedor** (próxima partida,
-tabela, jogos, estatísticas e elencos) e **painel do organizador** (equipes,
-jogadores, agenda e súmula).
+App mobile multi-campeonatos, com um **hub público** para pesquisar e abrir
+campeonatos, **visão do torcedor** (próxima partida, tabela, jogos, estatísticas
+e elencos) e **painel do organizador** (equipes, jogadores, agenda e súmula).
 
 Construído em **React Native + Expo**, com **Atomic Design**, **React Navigation**
 (pilha + abas + menu lateral) e camada de **services** isolada — seguindo a
@@ -44,7 +44,8 @@ npx expo start --ios
 ## Acesso ao painel do organizador
 
 A área do torcedor é aberta, sem login. Para entrar no painel, toque em
-**Área do ADM** no topo de qualquer tela do campeonato.
+**Área do ADM** no hub ou dentro de um campeonato. Após autenticar, escolha
+qual campeonato administrar ou crie outro com nome e logo opcionais.
 
 | Login | Senha |
 |-------|-------|
@@ -71,12 +72,14 @@ desbloqueado e não vai para backup nem para outro aparelho.
 
 | Tela | Função |
 |------|--------|
+| Campeonatos | pesquisar campeonatos e abrir sua visão pública |
 | Início | próxima partida, destaques (artilheiro e melhor ataque) e compartilhar |
 | Tabela | classificação do grupo com P/J/V/E/D |
 | Jogos | calendário filtrado por Encerrados / Próximos |
 | Estatísticas | assistências, artilharia, melhor defesa, pior ataque e disciplina |
 | Times | busca de equipes e elenco expansível |
 | Sobre | o que é o app e como os dados funcionam |
+| Painel · Campeonatos | criar campeonatos e selecionar qual administrar |
 | Partida | detalhe do confronto e os dois elencos |
 | Painel · Equipes | cadastrar, editar e excluir equipes sem partidas finalizadas |
 | Painel · Jogadores | montar o elenco de cada equipe sem apagar jogadores com estatísticas |
@@ -136,7 +139,12 @@ nativo, exige refazer o build.
 
 Esta versão roda com **dados locais**: os serviços leem do armazenamento do
 aparelho, partindo dos seeds de `src/services/mock/dados.js` na primeira
-abertura.
+abertura. `src/services/campeonato.js` cria o **Campeonato Municipal** quando
+ainda não há campeonatos e migra para ele equipes, jogadores, partidas e
+classificações antigas sem `campeonatoId`. As operações dos serviços filtram
+e salvam cada coleção usando o campeonato selecionado, sem misturar dados.
+A configuração de campeonato finalizado também é mantida por campeonato;
+preferências de notificações continuam sendo do aparelho.
 
 A troca para um backend real está isolada em `src/services/`:
 
@@ -173,13 +181,13 @@ src/
 │   ├── organisms/          CabecalhoCampeonato, NavChips, ProximaPartida,
 │   │                       Destaques, BannerCompartilhar, TabelaClassificacao,
 │   │                       ListaPartidas, LideresEstatisticas, DiretorioTimes,
-│   │                       LoginAdminForm, FormEquipe, FormJogador,
+│   │                       LoginAdminForm, FormCampeonato, FormEquipe, FormJogador,
 │   │                       FormPartida, FormSumula
 │   └── templates/          TorcedorTemplate, CenteredTemplate, ScreenTemplate
-├── screens/                as telas reais (torcedor e painel)
+├── screens/                as telas reais (hub, torcedor e painel)
 ├── navigation/             TorcedorTabs, CampeonatoStack, AdminDrawer, acoes, opcoes
-├── services/               sem UI (api, auth, storage, nativos, avisos, preferencias,
-│                           perfilLocal, time, jogador, partida, estatistica)
+├── services/               sem UI (api, auth, storage, campeonato, nativos, avisos,
+│                           preferencias, perfilLocal, time, jogador, partida, estatistica)
 ├── theme/                  tokens: cores, espaçamentos, raios, tipografia, fontes
 ├── constants/              janela da FlatList, domínio do campeonato, mapa de imagens
 └── utils/                  validação e formatação (funções puras)
@@ -193,12 +201,14 @@ O `App.js` contém **apenas a navegação**.
 
 ```
 Stack raiz
-├── Torcedor (abas inferiores)
+├── Campeonatos (hub público)
+├── Torcedor (abas inferiores; campeonato selecionado)
 │   ├── Campeonato (pilha) → Início | Tabela | Jogos | Estatísticas
 │   ├── Times
 │   └── Sobre
 ├── PartidaDetalhe
 ├── AdminLogin
+├── AdminCampeonatos (criação e seleção)
 └── AdminArea (menu lateral) → Equipes | Jogadores | Jogos | Súmula + Sair
 ```
 

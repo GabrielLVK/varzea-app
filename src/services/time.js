@@ -8,14 +8,14 @@ import {
   PARTIDAS_SEED,
   TIMES_SEED,
 } from './mock/dados';
-import { obterColecao, salvarColecao } from './storage';
+import { obterColecaoCampeonato, salvarColecaoCampeonato } from './campeonato';
 
 export async function listarTimes() {
   await aguardar();
   const [times, jogadores, classificacao] = await Promise.all([
-    obterColecao(CHAVES.times, TIMES_SEED),
-    obterColecao(CHAVES.jogadores, JOGADORES_SEED),
-    obterColecao(CHAVES.classificacao, CLASSIFICACAO_SEED),
+    obterColecaoCampeonato(CHAVES.times, TIMES_SEED),
+    obterColecaoCampeonato(CHAVES.jogadores, JOGADORES_SEED),
+    obterColecaoCampeonato(CHAVES.classificacao, CLASSIFICACAO_SEED),
   ]);
 
   const ordenada = [...classificacao].sort((a, b) => b.pontos - a.pontos);
@@ -31,7 +31,7 @@ export async function listarTimes() {
 }
 
 export async function buscarTime(id) {
-  const times = await obterColecao(CHAVES.times, TIMES_SEED);
+  const times = await obterColecaoCampeonato(CHAVES.times, TIMES_SEED);
   const time = times.find(item => item.id === id);
   if (!time) {
     throw new ApiError('Equipe não encontrada.', 404, 'local');
@@ -41,7 +41,7 @@ export async function buscarTime(id) {
 
 export async function criarTime({ nome, tecnico, escudo }) {
   await aguardar();
-  const times = await obterColecao(CHAVES.times, TIMES_SEED);
+  const times = await obterColecaoCampeonato(CHAVES.times, TIMES_SEED);
 
   const nomeLimpo = nome.trim();
   const repetido = times.some(
@@ -58,10 +58,10 @@ export async function criarTime({ nome, tecnico, escudo }) {
     escudo: escudo ?? null,
   };
 
-  await salvarColecao(CHAVES.times, [...times, novo]);
+  await salvarColecaoCampeonato(CHAVES.times, [...times, novo]);
 
-  const classificacao = await obterColecao(CHAVES.classificacao, CLASSIFICACAO_SEED);
-  await salvarColecao(CHAVES.classificacao, [
+  const classificacao = await obterColecaoCampeonato(CHAVES.classificacao, CLASSIFICACAO_SEED);
+  await salvarColecaoCampeonato(CHAVES.classificacao, [
     ...classificacao,
     {
       timeId: novo.id,
@@ -80,7 +80,7 @@ export async function criarTime({ nome, tecnico, escudo }) {
 
 export async function atualizarTime(id, { nome, tecnico, escudo }) {
   await aguardar();
-  const times = await obterColecao(CHAVES.times, TIMES_SEED);
+  const times = await obterColecaoCampeonato(CHAVES.times, TIMES_SEED);
 
   const nomeLimpo = nome.trim();
   const repetido = times.some(
@@ -96,17 +96,17 @@ export async function atualizarTime(id, { nome, tecnico, escudo }) {
       : time,
   );
 
-  await salvarColecao(CHAVES.times, atualizados);
+  await salvarColecaoCampeonato(CHAVES.times, atualizados);
   return atualizados.find(time => time.id === id);
 }
 
 export async function removerTime(id) {
   await aguardar();
   const [times, jogadores, partidas, classificacao] = await Promise.all([
-    obterColecao(CHAVES.times, TIMES_SEED),
-    obterColecao(CHAVES.jogadores, JOGADORES_SEED),
-    obterColecao(CHAVES.partidas, PARTIDAS_SEED),
-    obterColecao(CHAVES.classificacao, CLASSIFICACAO_SEED),
+    obterColecaoCampeonato(CHAVES.times, TIMES_SEED),
+    obterColecaoCampeonato(CHAVES.jogadores, JOGADORES_SEED),
+    obterColecaoCampeonato(CHAVES.partidas, PARTIDAS_SEED),
+    obterColecaoCampeonato(CHAVES.classificacao, CLASSIFICACAO_SEED),
   ]);
 
   const time = times.find(item => item.id === id);
@@ -128,21 +128,21 @@ export async function removerTime(id) {
   }
 
   await Promise.all([
-    salvarColecao(
+    salvarColecaoCampeonato(
       CHAVES.times,
       times.filter(time => time.id !== id),
     ),
-    salvarColecao(
+    salvarColecaoCampeonato(
       CHAVES.jogadores,
       jogadores.filter(jogador => jogador.timeId !== id),
     ),
-    salvarColecao(
+    salvarColecaoCampeonato(
       CHAVES.partidas,
       partidas.filter(
         partida => partida.mandanteId !== id && partida.visitanteId !== id,
       ),
     ),
-    salvarColecao(
+    salvarColecaoCampeonato(
       CHAVES.classificacao,
       classificacao.filter(linha => linha.timeId !== id),
     ),

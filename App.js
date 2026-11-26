@@ -22,7 +22,9 @@ import { AdminDrawer } from './src/navigation/AdminDrawer';
 import { ID_PILHA_RAIZ } from './src/navigation/acoes';
 import { opcoesCabecalho } from './src/navigation/opcoes';
 import { TorcedorTabs } from './src/navigation/TorcedorTabs';
+import { AdminCampeonatosScreen } from './src/screens/AdminCampeonatosScreen';
 import { AdminLoginScreen } from './src/screens/AdminLoginScreen';
+import { CampeonatosScreen } from './src/screens/CampeonatosScreen';
 import { PartidaDetalheScreen } from './src/screens/PartidaDetalheScreen';
 import { cores } from './src/theme';
 
@@ -50,8 +52,13 @@ export default function App() {
         <NavigationContainer>
           <Stack.Navigator
             id={ID_PILHA_RAIZ}
-            initialRouteName="Torcedor"
+            initialRouteName="Campeonatos"
             screenOptions={opcoesCabecalho}>
+            <Stack.Screen
+              name="Campeonatos"
+              component={CampeonatosScreen}
+              options={{ headerShown: false }}
+            />
             <Stack.Screen
               name="Torcedor"
               component={TorcedorTabs}
@@ -67,6 +74,11 @@ export default function App() {
             <Stack.Screen
               name="AdminLogin"
               component={AdminLoginScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="AdminCampeonatos"
+              component={AdminCampeonatosScreen}
               options={{ headerShown: false }}
             />
             <Stack.Screen

@@ -13,13 +13,8 @@ function resetar(navigation, rota) {
   );
 }
 
-/**
- * Volta à área do torcedor limpando o histórico.
- * replace() falha se a tela atual mora numa aba ou no drawer — a rota de
- * destino não existe nesses navigators. reset na pilha raiz resolve.
- */
-export function voltarAoTorcedor(navigation) {
-  resetar(navigation, 'Torcedor');
+export function voltarAoHub(navigation) {
+  resetar(navigation, 'Campeonatos');
 }
 
 /** usado quando a sessão do organizador expira ou ao sair do painel */

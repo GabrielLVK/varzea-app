@@ -93,7 +93,7 @@ export function AdminRecursosScreen() {
     setOcupado(true);
     try {
       await enviarAvisoLocal({
-        titulo: 'Copa Várzea 2026',
+        titulo: 'VárzeaApp',
         corpo: 'Aviso local de teste. Não há servidor de push aqui.',
       });
       Alert.alert('Aviso agendado', 'O sistema deve mostrar a notificação em instantes.');

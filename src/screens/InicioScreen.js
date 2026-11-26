@@ -12,12 +12,15 @@ import { TorcedorTemplate } from '../components/templates/TorcedorTemplate';
 import { listarDestaques } from '../services/estatistica';
 import { proximaPartida } from '../services/partida';
 import { obterPreferencias } from '../services/preferencias';
+import { obterCampeonatoAtivo } from '../services/campeonato';
 import { espacamentos } from '../theme';
+import { voltarAoHub } from '../navigation/acoes';
 
 export function InicioScreen({ navigation }) {
   const [partida, setPartida] = useState(null);
   const [destaques, setDestaques] = useState(null);
   const [finalizado, setFinalizado] = useState(false);
+  const [nomeCampeonato, setNomeCampeonato] = useState('campeonato');
   const [carregando, setCarregando] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [erro, setErro] = useState(null);
@@ -26,14 +29,16 @@ export function InicioScreen({ navigation }) {
     if (!silencioso) setCarregando(true);
     setErro(null);
     try {
-      const [proxima, resumo, prefs] = await Promise.all([
+      const [proxima, resumo, prefs, campeonato] = await Promise.all([
         proximaPartida(),
         listarDestaques(),
         obterPreferencias(),
+        obterCampeonatoAtivo(),
       ]);
       setPartida(proxima);
       setDestaques(resumo);
       setFinalizado(prefs.campeonatoFinalizado);
+      setNomeCampeonato(campeonato?.nome ?? 'campeonato');
     } catch (e) {
       setErro(e.message);
     } finally {
@@ -63,9 +68,9 @@ export function InicioScreen({ navigation }) {
   async function handleCompartilhar() {
     try {
       await Share.share({
-        title: 'Copa Várzea 2026',
+        title: nomeCampeonato,
         message:
-          'Acompanhe a Copa Várzea 2026: tabela, jogos e artilheiros direto no app.',
+          `Acompanhe ${nomeCampeonato}: tabela, jogos e artilheiros direto no app.`,
       });
     } catch (e) {
       Alert.alert('Compartilhar', e.message);
@@ -81,6 +86,7 @@ export function InicioScreen({ navigation }) {
             ? `Fase de Grupos · ${partida.rodada}`
             : 'Fase de Grupos'
       }
+      onVoltar={() => voltarAoHub(navigation)}
       onAbrirAdmin={() => navigation.navigate('AdminLogin')}
       onNotificacoes={() =>
         Alert.alert(

@@ -5,6 +5,7 @@ import { Label } from '../components/atoms/Label';
 import { CabecalhoCampeonato } from '../components/organisms/CabecalhoCampeonato';
 import { TorcedorTemplate } from '../components/templates/TorcedorTemplate';
 import { cores, espacamentos, raios } from '../theme';
+import { voltarAoHub } from '../navigation/acoes';
 
 const SECOES = [
   {
@@ -12,7 +13,7 @@ const SECOES = [
     icone: 'Trophy',
     titulo: 'O campeonato',
     texto:
-      'A Copa Várzea 2026 reúne as equipes do bairro em fase de grupos, com classificação, artilharia e súmulas publicadas pelo organizador.',
+      'Cada campeonato reúne suas equipes, jogos, classificação, artilharia e súmulas publicadas pelo organizador.',
   },
   {
     id: 'torcedor',
@@ -43,7 +44,8 @@ export function SobreScreen({ navigation }) {
       cabecalho={
         <CabecalhoCampeonato
           subtitulo="Sobre o app"
-          status="Copa Várzea 2026"
+          status="Visão pública"
+          onVoltar={() => voltarAoHub(navigation)}
           onAbrirAdmin={() => navigation.navigate('AdminLogin')}
         />
       }>

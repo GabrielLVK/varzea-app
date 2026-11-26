@@ -8,14 +8,14 @@ import {
   PARTIDAS_SEED,
   TIMES_SEED,
 } from './mock/dados';
-import { obterColecao, salvarColecao } from './storage';
+import { obterColecaoCampeonato, salvarColecaoCampeonato } from './campeonato';
 
 function ordenarPorData(a, b) {
   return `${a.data}${a.hora}`.localeCompare(`${b.data}${b.hora}`);
 }
 
 async function hidratar(partidas) {
-  const times = await obterColecao(CHAVES.times, TIMES_SEED);
+  const times = await obterColecaoCampeonato(CHAVES.times, TIMES_SEED);
   const acharTime = id => times.find(time => time.id === id) ?? { id, nome: '—' };
 
   return partidas.map(partida => ({
@@ -27,7 +27,7 @@ async function hidratar(partidas) {
 
 export async function listarPartidas() {
   await aguardar();
-  const partidas = await obterColecao(CHAVES.partidas, PARTIDAS_SEED);
+  const partidas = await obterColecaoCampeonato(CHAVES.partidas, PARTIDAS_SEED);
   return hidratar([...partidas].sort(ordenarPorData));
 }
 
@@ -39,7 +39,7 @@ export async function listarPorStatus(status) {
 /** a partida agendada mais próxima — alimenta o card da Home */
 export async function proximaPartida() {
   await aguardar();
-  const partidas = await obterColecao(CHAVES.partidas, PARTIDAS_SEED);
+  const partidas = await obterColecaoCampeonato(CHAVES.partidas, PARTIDAS_SEED);
   const agendadas = partidas
     .filter(partida => partida.status === STATUS_PARTIDA.agendado)
     .sort(ordenarPorData);
@@ -51,7 +51,7 @@ export async function proximaPartida() {
 
 export async function buscarPartida(id) {
   await aguardar();
-  const partidas = await obterColecao(CHAVES.partidas, PARTIDAS_SEED);
+  const partidas = await obterColecaoCampeonato(CHAVES.partidas, PARTIDAS_SEED);
   const partida = partidas.find(item => item.id === id);
   if (!partida) {
     throw new ApiError('Partida não encontrada.', 404, 'local');
@@ -70,7 +70,17 @@ export async function criarPartida({
   coordenadas = null,
 }) {
   await aguardar();
-  const partidas = await obterColecao(CHAVES.partidas, PARTIDAS_SEED);
+  const [partidas, times] = await Promise.all([
+    obterColecaoCampeonato(CHAVES.partidas, PARTIDAS_SEED),
+    obterColecaoCampeonato(CHAVES.times, TIMES_SEED),
+  ]);
+  if (
+    mandanteId === visitanteId ||
+    !times.some(time => time.id === mandanteId) ||
+    !times.some(time => time.id === visitanteId)
+  ) {
+    throw new ApiError('Selecione duas equipes diferentes deste campeonato.', 400, 'local');
+  }
 
   const nova = {
     id: `p${Date.now().toString(36)}`,
@@ -86,13 +96,13 @@ export async function criarPartida({
     status: STATUS_PARTIDA.agendado,
   };
 
-  await salvarColecao(CHAVES.partidas, [...partidas, nova]);
+  await salvarColecaoCampeonato(CHAVES.partidas, [...partidas, nova]);
   return nova;
 }
 
 export async function removerPartida(id) {
   await aguardar();
-  const partidas = await obterColecao(CHAVES.partidas, PARTIDAS_SEED);
+  const partidas = await obterColecaoCampeonato(CHAVES.partidas, PARTIDAS_SEED);
   const partida = partidas.find(item => item.id === id);
 
   if (partida?.status === STATUS_PARTIDA.finalizado) {
@@ -103,7 +113,7 @@ export async function removerPartida(id) {
     );
   }
 
-  await salvarColecao(
+  await salvarColecaoCampeonato(
     CHAVES.partidas,
     partidas.filter(partida => partida.id !== id),
   );
@@ -119,9 +129,9 @@ export async function publicarSumula(id, { placarMandante, placarVisitante, even
   await aguardar();
 
   const [partidas, jogadores, classificacao] = await Promise.all([
-    obterColecao(CHAVES.partidas, PARTIDAS_SEED),
-    obterColecao(CHAVES.jogadores, JOGADORES_SEED),
-    obterColecao(CHAVES.classificacao, CLASSIFICACAO_SEED),
+    obterColecaoCampeonato(CHAVES.partidas, PARTIDAS_SEED),
+    obterColecaoCampeonato(CHAVES.jogadores, JOGADORES_SEED),
+    obterColecaoCampeonato(CHAVES.classificacao, CLASSIFICACAO_SEED),
   ]);
 
   const partida = partidas.find(item => item.id === id);
@@ -224,9 +234,9 @@ export async function publicarSumula(id, { placarMandante, placarVisitante, even
   });
 
   await Promise.all([
-    salvarColecao(CHAVES.partidas, partidasAtualizadas),
-    salvarColecao(CHAVES.jogadores, jogadoresAtualizados),
-    salvarColecao(CHAVES.classificacao, classificacaoAtualizada),
+    salvarColecaoCampeonato(CHAVES.partidas, partidasAtualizadas),
+    salvarColecaoCampeonato(CHAVES.jogadores, jogadoresAtualizados),
+    salvarColecaoCampeonato(CHAVES.classificacao, classificacaoAtualizada),
   ]);
 
   return partidasAtualizadas.find(item => item.id === id);

@@ -121,7 +121,7 @@ export function AdminEquipesScreen() {
     <ScreenTemplate>
       <SectionCard
         titulo="Cadastro de Equipes"
-        descricao="Gerencie os times participantes da Copa Várzea 2026.">
+        descricao="Gerencie as equipes do campeonato selecionado.">
         {sucesso ? (
           <View style={styles.sucesso}>
             <SuccessMessage mensagem={sucesso} />

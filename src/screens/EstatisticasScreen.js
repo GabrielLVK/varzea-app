@@ -7,6 +7,7 @@ import { LideresEstatisticas } from '../components/organisms/LideresEstatisticas
 import { NavChips } from '../components/organisms/NavChips';
 import { TorcedorTemplate } from '../components/templates/TorcedorTemplate';
 import { listarLideres } from '../services/estatistica';
+import { voltarAoHub } from '../navigation/acoes';
 
 export function EstatisticasScreen({ navigation }) {
   const [lideres, setLideres] = useState(null);
@@ -34,6 +35,7 @@ export function EstatisticasScreen({ navigation }) {
   const cabecalho = (
     <CabecalhoCampeonato
       status="Estatísticas Gerais"
+      onVoltar={() => voltarAoHub(navigation)}
       onAbrirAdmin={() => navigation.navigate('AdminLogin')}
       onNotificacoes={() =>
         Alert.alert('Notificações', 'Nenhum aviso novo no momento.')

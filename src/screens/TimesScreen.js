@@ -7,6 +7,7 @@ import { DiretorioTimes } from '../components/organisms/DiretorioTimes';
 import { TorcedorTemplate } from '../components/templates/TorcedorTemplate';
 import { listarElenco } from '../services/jogador';
 import { listarTimes } from '../services/time';
+import { voltarAoHub } from '../navigation/acoes';
 
 export function TimesScreen({ navigation }) {
   const [times, setTimes] = useState([]);
@@ -52,6 +53,7 @@ export function TimesScreen({ navigation }) {
   const cabecalho = (
     <CabecalhoCampeonato
       status="Fase de Grupos · Grupo A"
+      onVoltar={() => voltarAoHub(navigation)}
       onAbrirAdmin={() => navigation.navigate('AdminLogin')}
       onNotificacoes={() =>
         Alert.alert('Notificações', 'Nenhum aviso novo no momento.')

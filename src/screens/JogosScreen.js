@@ -7,6 +7,7 @@ import { ListaPartidas } from '../components/organisms/ListaPartidas';
 import { NavChips } from '../components/organisms/NavChips';
 import { TorcedorTemplate } from '../components/templates/TorcedorTemplate';
 import { listarPartidas } from '../services/partida';
+import { voltarAoHub } from '../navigation/acoes';
 
 export function JogosScreen({ navigation }) {
   const [partidas, setPartidas] = useState([]);
@@ -50,6 +51,7 @@ export function JogosScreen({ navigation }) {
   const cabecalho = (
     <CabecalhoCampeonato
       status="Fase de Grupos · Rodada 4"
+      onVoltar={() => voltarAoHub(navigation)}
       onAbrirAdmin={() => navigation.navigate('AdminLogin')}
       onNotificacoes={() =>
         Alert.alert('Notificações', 'Nenhum aviso novo no momento.')

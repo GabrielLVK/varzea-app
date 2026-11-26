@@ -1,12 +1,12 @@
 import { aguardar } from './config';
 import { CHAVES, CLASSIFICACAO_SEED, JOGADORES_SEED, TIMES_SEED } from './mock/dados';
-import { obterColecao } from './storage';
+import { obterColecaoCampeonato } from './campeonato';
 
 async function carregarBase() {
   const [times, jogadores, classificacao] = await Promise.all([
-    obterColecao(CHAVES.times, TIMES_SEED),
-    obterColecao(CHAVES.jogadores, JOGADORES_SEED),
-    obterColecao(CHAVES.classificacao, CLASSIFICACAO_SEED),
+    obterColecaoCampeonato(CHAVES.times, TIMES_SEED),
+    obterColecaoCampeonato(CHAVES.jogadores, JOGADORES_SEED),
+    obterColecaoCampeonato(CHAVES.classificacao, CLASSIFICACAO_SEED),
   ]);
   return { times, jogadores, classificacao };
 }

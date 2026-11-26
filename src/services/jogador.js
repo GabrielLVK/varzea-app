@@ -1,7 +1,7 @@
 import { ApiError } from './api';
 import { aguardar } from './config';
 import { CHAVES, JOGADORES_SEED, TIMES_SEED } from './mock/dados';
-import { obterColecao, salvarColecao } from './storage';
+import { obterColecaoCampeonato, salvarColecaoCampeonato } from './campeonato';
 
 function normalizarIdade(idade) {
   const texto = String(idade ?? '').trim();
@@ -10,7 +10,7 @@ function normalizarIdade(idade) {
 
 /** acrescenta o nome do time a cada jogador, para as listas não precisarem cruzar */
 async function comTime(jogadores) {
-  const times = await obterColecao(CHAVES.times, TIMES_SEED);
+  const times = await obterColecaoCampeonato(CHAVES.times, TIMES_SEED);
   return jogadores.map(jogador => ({
     ...jogador,
     time: times.find(time => time.id === jogador.timeId)?.nome ?? '—',
@@ -19,12 +19,12 @@ async function comTime(jogadores) {
 
 export async function listarJogadores() {
   await aguardar();
-  const jogadores = await obterColecao(CHAVES.jogadores, JOGADORES_SEED);
+  const jogadores = await obterColecaoCampeonato(CHAVES.jogadores, JOGADORES_SEED);
   return comTime(jogadores);
 }
 
 export async function listarElenco(timeId) {
-  const jogadores = await obterColecao(CHAVES.jogadores, JOGADORES_SEED);
+  const jogadores = await obterColecaoCampeonato(CHAVES.jogadores, JOGADORES_SEED);
   return jogadores
     .filter(jogador => jogador.timeId === timeId)
     .sort((a, b) => a.numero - b.numero);
@@ -32,7 +32,13 @@ export async function listarElenco(timeId) {
 
 export async function criarJogador({ timeId, nome, numero, idade, foto = null }) {
   await aguardar();
-  const jogadores = await obterColecao(CHAVES.jogadores, JOGADORES_SEED);
+  const [jogadores, times] = await Promise.all([
+    obterColecaoCampeonato(CHAVES.jogadores, JOGADORES_SEED),
+    obterColecaoCampeonato(CHAVES.times, TIMES_SEED),
+  ]);
+  if (!times.some(time => time.id === timeId)) {
+    throw new ApiError('Selecione uma equipe deste campeonato.', 400, 'local');
+  }
 
   const numeroInt = Number(numero);
   const repetido = jogadores.some(
@@ -60,7 +66,7 @@ export async function criarJogador({ timeId, nome, numero, idade, foto = null })
     golsSofridos: 0,
   };
 
-  await salvarColecao(CHAVES.jogadores, [...jogadores, novo]);
+  await salvarColecaoCampeonato(CHAVES.jogadores, [...jogadores, novo]);
   return novo;
 }
 
@@ -69,7 +75,13 @@ export async function atualizarJogador(
   { timeId, nome, numero, idade, foto = null },
 ) {
   await aguardar();
-  const jogadores = await obterColecao(CHAVES.jogadores, JOGADORES_SEED);
+  const [jogadores, times] = await Promise.all([
+    obterColecaoCampeonato(CHAVES.jogadores, JOGADORES_SEED),
+    obterColecaoCampeonato(CHAVES.times, TIMES_SEED),
+  ]);
+  if (!times.some(time => time.id === timeId)) {
+    throw new ApiError('Selecione uma equipe deste campeonato.', 400, 'local');
+  }
 
   const numeroInt = Number(numero);
   const repetido = jogadores.some(
@@ -103,13 +115,13 @@ export async function atualizarJogador(
     throw new ApiError('Jogador não encontrado.', 404, 'local');
   }
 
-  await salvarColecao(CHAVES.jogadores, atualizados);
+  await salvarColecaoCampeonato(CHAVES.jogadores, atualizados);
   return atualizado;
 }
 
 export async function removerJogador(id) {
   await aguardar();
-  const jogadores = await obterColecao(CHAVES.jogadores, JOGADORES_SEED);
+  const jogadores = await obterColecaoCampeonato(CHAVES.jogadores, JOGADORES_SEED);
   const jogador = jogadores.find(item => item.id === id);
   if (!jogador) {
     throw new ApiError('Jogador não encontrado.', 404, 'local');
@@ -130,7 +142,7 @@ export async function removerJogador(id) {
     );
   }
 
-  await salvarColecao(
+  await salvarColecaoCampeonato(
     CHAVES.jogadores,
     jogadores.filter(jogador => jogador.id !== id),
   );

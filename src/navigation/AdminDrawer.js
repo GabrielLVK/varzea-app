@@ -1,9 +1,11 @@
+import { useFocusEffect } from '@react-navigation/native';
 import {
   createDrawerNavigator,
   DrawerContentScrollView,
   DrawerItem,
   DrawerItemList,
 } from '@react-navigation/drawer';
+import { useCallback, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { Icone } from '../components/atoms/Icone';
@@ -16,8 +18,9 @@ import { AdminJogosScreen } from '../screens/AdminJogosScreen';
 import { AdminRecursosScreen } from '../screens/AdminRecursosScreen';
 import { AdminSumulaScreen } from '../screens/AdminSumulaScreen';
 import { logout } from '../services/auth';
+import { obterCampeonatoAtivo } from '../services/campeonato';
 import { cores, espacamentos } from '../theme';
-import { voltarAoTorcedor } from './acoes';
+import { ID_PILHA_RAIZ, voltarAoHub } from './acoes';
 import { ADMIN_OPCOES } from './adminOpcoes';
 import { opcoesCabecalho } from './opcoes';
 
@@ -38,6 +41,24 @@ function icone(nome) {
 }
 
 function ConteudoMenu(props) {
+  const [nomeCampeonato, setNomeCampeonato] = useState('Campeonato selecionado');
+
+  useFocusEffect(
+    useCallback(() => {
+      let ativo = true;
+      obterCampeonatoAtivo()
+        .then(campeonato => {
+          if (ativo && campeonato) setNomeCampeonato(campeonato.nome);
+        })
+        .catch(erro => {
+          Alert.alert('Erro ao carregar campeonato', erro.message);
+        });
+      return () => {
+        ativo = false;
+      };
+    }, []),
+  );
+
   function handleSair() {
     Alert.alert('Sair', 'Encerrar a sessão do organizador?', [
       { text: 'Cancelar', style: 'cancel' },
@@ -46,7 +67,7 @@ function ConteudoMenu(props) {
         style: 'destructive',
         onPress: async () => {
           await logout();
-          voltarAoTorcedor(props.navigation);
+          voltarAoHub(props.navigation);
         },
       },
     ]);
@@ -61,10 +82,19 @@ function ConteudoMenu(props) {
         <Label variante="titulo" cor={cores.primaria}>
           Painel do Organizador
         </Label>
-        <Label variante="legenda">Copa Várzea 2026</Label>
+        <Label variante="legenda">{nomeCampeonato}</Label>
       </View>
 
       <DrawerItemList {...props} />
+
+      <DrawerItem
+        label="Campeonatos"
+        onPress={() =>
+          props.navigation.getParent(ID_PILHA_RAIZ)?.navigate('AdminCampeonatos')
+        }
+        icon={icone('Trophy')}
+        inactiveTintColor={cores.textoSecundario}
+      />
 
       <DrawerItem
         label="Sair"
