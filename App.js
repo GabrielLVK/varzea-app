@@ -10,7 +10,7 @@
 import Archivo_600SemiBold from '@expo-google-fonts/archivo/600SemiBold/Archivo_600SemiBold.ttf';
 import Archivo_700Bold from '@expo-google-fonts/archivo/700Bold/Archivo_700Bold.ttf';
 import Archivo_800ExtraBold from '@expo-google-fonts/archivo/800ExtraBold/Archivo_800ExtraBold.ttf';
-import { NavigationContainer } from '@react-navigation/native';
+import { DarkTheme, NavigationContainer } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
@@ -29,6 +29,18 @@ import { PartidaDetalheScreen } from './src/screens/PartidaDetalheScreen';
 import { cores } from './src/theme';
 
 const Stack = createNativeStackNavigator();
+const temaNavegacao = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    primary: cores.primaria,
+    background: cores.fundo,
+    card: cores.superficie,
+    border: cores.borda,
+    text: cores.texto,
+    notification: cores.primaria,
+  },
+};
 
 export default function App() {
   const [fontesProntas] = useFonts({
@@ -46,14 +58,17 @@ export default function App() {
   }
 
   return (
-    <GestureHandlerRootView style={styles.flex}>
-      <SafeAreaProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <SafeAreaProvider style={styles.root}>
         <StatusBar style="light" />
-        <NavigationContainer>
+        <NavigationContainer theme={temaNavegacao} style={styles.root}>
           <Stack.Navigator
             id={ID_PILHA_RAIZ}
             initialRouteName="Campeonatos"
-            screenOptions={opcoesCabecalho}>
+            screenOptions={{
+              ...opcoesCabecalho,
+              contentStyle: { backgroundColor: cores.fundo },
+            }}>
             <Stack.Screen
               name="Campeonatos"
               component={CampeonatosScreen}
@@ -94,7 +109,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
+  root: { flex: 1, backgroundColor: cores.fundo },
   splash: {
     flex: 1,
     alignItems: 'center',

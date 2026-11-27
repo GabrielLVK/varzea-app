@@ -113,6 +113,7 @@ export function AdminDrawer() {
       initialRouteName="AdminDashboard"
       screenOptions={{
         ...opcoesCabecalho,
+        sceneStyle: { backgroundColor: cores.fundo },
         drawerActiveTintColor: cores.primaria,
         drawerInactiveTintColor: cores.textoSecundario,
         drawerStyle: styles.drawer,
