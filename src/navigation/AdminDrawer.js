@@ -66,8 +66,12 @@ function ConteudoMenu(props) {
         text: 'Sair',
         style: 'destructive',
         onPress: async () => {
-          await logout();
-          voltarAoHub(props.navigation);
+          try {
+            await logout();
+            voltarAoHub(props.navigation);
+          } catch (erro) {
+            Alert.alert('Não foi possível encerrar a sessão', erro.message);
+          }
         },
       },
     ]);
@@ -97,7 +101,7 @@ function ConteudoMenu(props) {
       />
 
       <DrawerItem
-        label="Sair"
+        label="Sair / Logout ADM"
         onPress={handleSair}
         icon={icone('LogOut')}
         inactiveTintColor={cores.perigo}

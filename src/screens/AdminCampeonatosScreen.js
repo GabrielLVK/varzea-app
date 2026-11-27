@@ -15,13 +15,16 @@ import {
   criarCampeonato,
   listarCampeonatos,
 } from '../services/campeonato';
+import { logout } from '../services/auth';
 import { cores, espacamentos, raios } from '../theme';
 import { pluralizar } from '../utils/formato';
+import { voltarAoHub } from '../navigation/acoes';
 
 export function AdminCampeonatosScreen({ navigation }) {
   const [campeonatos, setCampeonatos] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
+  const [saindo, setSaindo] = useState(false);
   const [formAberto, setFormAberto] = useState(false);
   const [erroLista, setErroLista] = useState(null);
   const [erroForm, setErroForm] = useState(null);
@@ -67,10 +70,62 @@ export function AdminCampeonatosScreen({ navigation }) {
     }
   }
 
+  async function handleSair() {
+    setSaindo(true);
+    try {
+      await logout();
+      voltarAoHub(navigation);
+    } catch (e) {
+      Alert.alert('Não foi possível encerrar a sessão', e.message);
+    } finally {
+      setSaindo(false);
+    }
+  }
+
+  const cabecalho = (
+    <View style={styles.cabecalho}>
+      <View style={styles.titulos}>
+        <Label variante="titulo">Área do ADM</Label>
+        <Label variante="legenda">
+          Selecione um campeonato para abrir o painel ou crie um novo.
+        </Label>
+      </View>
+      <View style={styles.acoesTopo}>
+        <Button
+          title="Voltar"
+          icone="ArrowLeft"
+          tamanho="sm"
+          variante="secundario"
+          onPress={() => navigation.goBack()}
+        />
+        <Button
+          title={formAberto ? 'Cancelar' : 'Novo Campeonato'}
+          icone={formAberto ? 'X' : 'Plus'}
+          tamanho="sm"
+          variante={formAberto ? 'secundario' : 'primario'}
+          desabilitado={salvando || saindo}
+          onPress={() => {
+            setErroForm(null);
+            setFormAberto(atual => !atual);
+          }}
+        />
+      </View>
+      <Button
+        title="Sair / Logout ADM"
+        icone="LogOut"
+        variante="perigo"
+        onPress={handleSair}
+        carregando={saindo}
+        desabilitado={saindo}
+      />
+    </View>
+  );
+
   if (carregando || erroLista) {
     return (
       <SafeAreaView edges={['top']} style={styles.safe}>
         <ScreenTemplate>
+          {cabecalho}
           <EstadoCarga
             carregando={carregando && !erroLista}
             erro={erroLista}
@@ -84,34 +139,7 @@ export function AdminCampeonatosScreen({ navigation }) {
   return (
     <SafeAreaView edges={['top']} style={styles.safe}>
       <ScreenTemplate>
-        <View style={styles.cabecalho}>
-          <View style={styles.titulos}>
-            <Label variante="titulo">Área do ADM</Label>
-            <Label variante="legenda">
-              Selecione um campeonato para abrir o painel ou crie um novo.
-            </Label>
-          </View>
-          <View style={styles.acoesTopo}>
-            <Button
-              title="Voltar"
-              icone="ArrowLeft"
-              tamanho="sm"
-              variante="secundario"
-              onPress={() => navigation.goBack()}
-            />
-            <Button
-              title={formAberto ? 'Cancelar' : 'Novo Campeonato'}
-              icone={formAberto ? 'X' : 'Plus'}
-              tamanho="sm"
-              variante={formAberto ? 'secundario' : 'primario'}
-              desabilitado={salvando}
-              onPress={() => {
-                setErroForm(null);
-                setFormAberto(atual => !atual);
-              }}
-            />
-          </View>
-        </View>
+        {cabecalho}
 
         {formAberto ? (
           <FormCampeonato
