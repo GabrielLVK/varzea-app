@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { LIMITES_SUMULA } from '../../constants/campeonato';
 import { cores, espacamentos, raios } from '../../theme';
 import { formatarData } from '../../utils/formato';
 import { erroVisivel, primeiroErro, validarPlacar, validarSelecao } from '../../utils/validacao';
 import { Button } from '../atoms/Button';
+import { Icone } from '../atoms/Icone';
 import { Label } from '../atoms/Label';
 import { CardToggle } from '../molecules/CardToggle';
 import { ErrorMessage } from '../molecules/ErrorMessage';
@@ -31,6 +32,7 @@ export function FormSumula({
   const [placarVisitante, setPlacarVisitante] = useState('');
   const [eventos, setEventos] = useState({});
   const [tocados, setTocados] = useState({});
+  const [jogadorExpandidoId, setJogadorExpandidoId] = useState(null);
 
   const partida = partidas.find(item => item.id === partidaId);
 
@@ -50,6 +52,7 @@ export function FormSumula({
     setPlacarVisitante('');
     setEventos({});
     setTocados({});
+    setJogadorExpandidoId(null);
     onSelecionarPartida?.(id);
   }
 
@@ -137,9 +140,29 @@ export function FormSumula({
               ) : (
                 grupo.elenco.map(jogador => {
                   const evento = eventos[jogador.id] ?? eventoVazio();
+                  const expandido = jogadorExpandidoId === jogador.id;
+                  const resumo = [
+                    evento.gols > 0 && `${evento.gols} gol${evento.gols === 1 ? '' : 's'}`,
+                    evento.amarelos > 0 && `${evento.amarelos} amarelo${evento.amarelos === 1 ? '' : 's'}`,
+                    evento.vermelhos > 0 && `${evento.vermelhos} vermelho${evento.vermelhos === 1 ? '' : 's'}`,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ');
                   return (
                     <View key={jogador.id} style={styles.jogador}>
-                      <View style={styles.identificacao}>
+                      <Pressable
+                        onPress={() =>
+                          setJogadorExpandidoId(atual =>
+                            atual === jogador.id ? null : jogador.id,
+                          )
+                        }
+                        accessibilityRole="button"
+                        accessibilityState={{ expanded: expandido }}
+                        accessibilityLabel={`Eventos de ${jogador.nome}${resumo ? `: ${resumo}` : ''}`}
+                        style={({ pressed }) => [
+                          styles.linhaJogador,
+                          pressed && styles.pressionado,
+                        ]}>
                         <View style={styles.numero}>
                           <Label variante="micro" cor={cores.texto}>
                             {jogador.numero}
@@ -148,45 +171,60 @@ export function FormSumula({
                         <Label variante="corpo" numberOfLines={1} style={styles.nome}>
                           {jogador.nome}
                         </Label>
-                      </View>
+                        {resumo ? (
+                          <Label
+                            variante="micro"
+                            numberOfLines={1}
+                            style={styles.resumo}>
+                            {resumo}
+                          </Label>
+                        ) : null}
+                        <Icone
+                          nome={expandido ? 'ChevronUp' : 'ChevronDown'}
+                          tamanho={18}
+                          cor={cores.textoSecundario}
+                        />
+                      </Pressable>
 
-                      <View style={styles.controles}>
-                        <Stepper
-                          rotulo="Gols"
-                          valor={evento.gols}
-                          maximo={LIMITES_SUMULA.golsMax}
-                          aoDiminuir={() =>
-                            ajustar(jogador.id, 'gols', -1, LIMITES_SUMULA.golsMax)
-                          }
-                          aoAumentar={() =>
-                            ajustar(jogador.id, 'gols', 1, LIMITES_SUMULA.golsMax)
-                          }
-                        />
-                        <CardToggle
-                          rotulo="Amarelo"
-                          cor={cores.cartaoAmarelo}
-                          valor={evento.amarelos}
-                          maximo={LIMITES_SUMULA.amarelosMax}
-                          aoDiminuir={() =>
-                            ajustar(jogador.id, 'amarelos', -1, LIMITES_SUMULA.amarelosMax)
-                          }
-                          aoAumentar={() =>
-                            ajustar(jogador.id, 'amarelos', 1, LIMITES_SUMULA.amarelosMax)
-                          }
-                        />
-                        <CardToggle
-                          rotulo="Vermelho"
-                          cor={cores.cartaoVermelho}
-                          valor={evento.vermelhos}
-                          maximo={LIMITES_SUMULA.vermelhosMax}
-                          aoDiminuir={() =>
-                            ajustar(jogador.id, 'vermelhos', -1, LIMITES_SUMULA.vermelhosMax)
-                          }
-                          aoAumentar={() =>
-                            ajustar(jogador.id, 'vermelhos', 1, LIMITES_SUMULA.vermelhosMax)
-                          }
-                        />
-                      </View>
+                      {expandido ? (
+                        <View style={styles.controles}>
+                          <Stepper
+                            rotulo="Gols"
+                            valor={evento.gols}
+                            maximo={LIMITES_SUMULA.golsMax}
+                            aoDiminuir={() =>
+                              ajustar(jogador.id, 'gols', -1, LIMITES_SUMULA.golsMax)
+                            }
+                            aoAumentar={() =>
+                              ajustar(jogador.id, 'gols', 1, LIMITES_SUMULA.golsMax)
+                            }
+                          />
+                          <CardToggle
+                            rotulo="Amarelo"
+                            cor={cores.cartaoAmarelo}
+                            valor={evento.amarelos}
+                            maximo={LIMITES_SUMULA.amarelosMax}
+                            aoDiminuir={() =>
+                              ajustar(jogador.id, 'amarelos', -1, LIMITES_SUMULA.amarelosMax)
+                            }
+                            aoAumentar={() =>
+                              ajustar(jogador.id, 'amarelos', 1, LIMITES_SUMULA.amarelosMax)
+                            }
+                          />
+                          <CardToggle
+                            rotulo="Vermelho"
+                            cor={cores.cartaoVermelho}
+                            valor={evento.vermelhos}
+                            maximo={LIMITES_SUMULA.vermelhosMax}
+                            aoDiminuir={() =>
+                              ajustar(jogador.id, 'vermelhos', -1, LIMITES_SUMULA.vermelhosMax)
+                            }
+                            aoAumentar={() =>
+                              ajustar(jogador.id, 'vermelhos', 1, LIMITES_SUMULA.vermelhosMax)
+                            }
+                          />
+                        </View>
+                      ) : null}
                     </View>
                   );
                 })
@@ -223,17 +261,24 @@ const styles = StyleSheet.create({
   versus: { marginTop: espacamentos.lg + espacamentos.xs },
   grupo: { gap: espacamentos.sm },
   jogador: {
-    gap: espacamentos.sm,
+    gap: espacamentos.xs,
     backgroundColor: cores.secundaria,
     borderRadius: raios.lg,
     borderWidth: 1,
     borderColor: cores.borda,
-    padding: espacamentos.sm + espacamentos.xs,
+    paddingHorizontal: espacamentos.sm + espacamentos.xs,
+    paddingVertical: espacamentos.xs,
   },
-  identificacao: {
+  linhaJogador: {
+    minHeight: 36,
     flexDirection: 'row',
     alignItems: 'center',
     gap: espacamentos.sm,
+  },
+  pressionado: { opacity: 0.75 },
+  resumo: {
+    maxWidth: '42%',
+    color: cores.textoSecundario,
   },
   numero: {
     width: 28,
