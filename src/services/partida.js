@@ -9,9 +9,12 @@ import {
   TIMES_SEED,
 } from './mock/dados';
 import { obterColecaoCampeonato, salvarColecaoCampeonato } from './campeonato';
+import { chaveOrdenacaoData } from '../utils/formato';
 
 function ordenarPorData(a, b) {
-  return `${a.data}${a.hora}`.localeCompare(`${b.data}${b.hora}`);
+  const dataA = chaveOrdenacaoData(a.data);
+  const dataB = chaveOrdenacaoData(b.data);
+  return dataA.localeCompare(dataB) || String(a.hora).localeCompare(String(b.hora));
 }
 
 async function hidratar(partidas) {

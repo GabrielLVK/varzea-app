@@ -114,7 +114,7 @@ export const PARTIDAS_SEED = [
   {
     id: 'f1',
     rodada: 'Rodada 3',
-    data: '2026-09-10',
+    data: '10/09/2026',
     hora: '15:00',
     local: 'Campo do Zé',
     mandanteId: 'a',
@@ -126,7 +126,7 @@ export const PARTIDAS_SEED = [
   {
     id: 'f2',
     rodada: 'Rodada 4',
-    data: '2026-09-17',
+    data: '17/09/2026',
     hora: '15:30',
     local: 'Campo do Zé',
     mandanteId: 'c',

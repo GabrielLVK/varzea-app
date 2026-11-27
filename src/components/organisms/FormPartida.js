@@ -11,6 +11,7 @@ import {
   validarSelecao,
   validarTimesDiferentes,
 } from '../../utils/validacao';
+import { mascararData, mascararHora } from '../../utils/formato';
 import { Button } from '../atoms/Button';
 import { ErrorMessage } from '../molecules/ErrorMessage';
 import { FormField } from '../molecules/FormField';
@@ -109,12 +110,12 @@ export function FormPartida({ times, onSubmit, carregando = false, erro = null }
       <View style={styles.dupla}>
         <FormField
           label="Data"
-          placeholder="AAAA-MM-DD"
+          placeholder="DD/MM/AAAA"
           value={data}
-          onChangeText={setData}
+          onChangeText={valor => setData(mascararData(valor))}
           onBlur={() => tocar('data')}
           mensagemErro={erroVisivel(tocados, erros, 'data')}
-          keyboardType="numbers-and-punctuation"
+          keyboardType="number-pad"
           maxLength={10}
           returnKeyType="next"
           blurOnSubmit={false}
@@ -127,10 +128,10 @@ export function FormPartida({ times, onSubmit, carregando = false, erro = null }
           label="Horário"
           placeholder="HH:MM"
           value={hora}
-          onChangeText={setHora}
+          onChangeText={valor => setHora(mascararHora(valor))}
           onBlur={() => tocar('hora')}
           mensagemErro={erroVisivel(tocados, erros, 'hora')}
-          keyboardType="numbers-and-punctuation"
+          keyboardType="number-pad"
           maxLength={5}
           returnKeyType="next"
           blurOnSubmit={false}

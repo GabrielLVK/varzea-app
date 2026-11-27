@@ -81,14 +81,16 @@ export function validarPlacar(valor) {
   return null;
 }
 
-/** espera AAAA-MM-DD (formato do seletor de data) */
+/** espera DD/MM/AAAA */
 export function validarData(valor) {
   const texto = String(valor ?? '').trim();
   if (!texto) return 'Informe a data.';
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(texto)) return 'Use o formato AAAA-MM-DD.';
-  const [ano, mes, dia] = texto.split('-').map(Number);
+  if (!/^\d{2}\/\d{2}\/\d{4}$/.test(texto)) return 'Use o formato DD/MM/AAAA.';
+  const [dia, mes, ano] = texto.split('/').map(Number);
   if (mes < 1 || mes > 12) return 'Mês inválido.';
-  const ultimoDia = new Date(ano, mes, 0).getDate();
+  const bissexto = ano % 4 === 0 && (ano % 100 !== 0 || ano % 400 === 0);
+  const diasPorMes = [31, bissexto ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  const ultimoDia = diasPorMes[mes - 1];
   if (dia < 1 || dia > ultimoDia) return 'Dia inválido para esse mês.';
   return null;
 }
