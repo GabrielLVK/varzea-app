@@ -24,13 +24,11 @@ export function FormPartida({ times, onSubmit, carregando = false, erro = null }
   const [data, setData] = useState('');
   const [hora, setHora] = useState('');
   const [local, setLocal] = useState('');
-  const [rodada, setRodada] = useState('');
   const [coordenadas, setCoordenadas] = useState(null);
   const [tocados, setTocados] = useState({});
 
   const horaRef = useRef(null);
   const localRef = useRef(null);
-  const rodadaRef = useRef(null);
 
   const erros = {
     mandanteId: validarSelecao(mandanteId, { rotulo: 'o time mandante' }),
@@ -40,7 +38,6 @@ export function FormPartida({ times, onSubmit, carregando = false, erro = null }
     data: validarData(data),
     hora: validarHora(hora),
     local: validarNome(local, { rotulo: 'local' }),
-    rodada: validarNome(rodada, { rotulo: 'rodada' }),
   };
 
   function tocar(campo) {
@@ -54,7 +51,6 @@ export function FormPartida({ times, onSubmit, carregando = false, erro = null }
       data: true,
       hora: true,
       local: true,
-      rodada: true,
     });
     if (primeiroErro(erros) || carregando) return;
 
@@ -64,7 +60,6 @@ export function FormPartida({ times, onSubmit, carregando = false, erro = null }
       data,
       hora,
       local: local.trim(),
-      rodada: rodada.trim(),
       coordenadas,
     });
     setMandanteId('');
@@ -72,7 +67,6 @@ export function FormPartida({ times, onSubmit, carregando = false, erro = null }
     setData('');
     setHora('');
     setLocal('');
-    setRodada('');
     setCoordenadas(null);
     setTocados({});
   }
@@ -148,9 +142,8 @@ export function FormPartida({ times, onSubmit, carregando = false, erro = null }
         onChangeText={setLocal}
         onBlur={() => tocar('local')}
         mensagemErro={erroVisivel(tocados, erros, 'local')}
-        returnKeyType="next"
-        blurOnSubmit={false}
-        onSubmitEditing={() => rodadaRef.current?.focus()}
+        returnKeyType="go"
+        onSubmitEditing={enviar}
       />
 
       <MarcadorLocal
@@ -158,18 +151,6 @@ export function FormPartida({ times, onSubmit, carregando = false, erro = null }
         coordenadas={coordenadas}
         aoMarcar={setCoordenadas}
         desabilitado={carregando}
-      />
-
-      <FormField
-        ref={rodadaRef}
-        label="Rodada"
-        placeholder="Ex.: Rodada 5"
-        value={rodada}
-        onChangeText={setRodada}
-        onBlur={() => tocar('rodada')}
-        mensagemErro={erroVisivel(tocados, erros, 'rodada')}
-        returnKeyType="go"
-        onSubmitEditing={enviar}
       />
 
       <Button

@@ -50,7 +50,7 @@ export function JogosScreen({ navigation }) {
 
   const cabecalho = (
     <CabecalhoCampeonato
-      status="Fase de Grupos · Rodada 4"
+      status="Calendário de Jogos"
       onVoltar={() => voltarAoHub(navigation)}
       onAbrirAdmin={() => navigation.navigate('AdminLogin')}
       onNotificacoes={() =>

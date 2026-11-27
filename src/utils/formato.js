@@ -30,15 +30,6 @@ export function formatarData(valor) {
   return `${dia}/${mes}/${ano}`;
 }
 
-/** Exibe DD/MM para datas brasileiras e ISO antigas. */
-export function formatarDataCurta(valor) {
-  if (!valor) return '';
-  const partes = decomporData(valor);
-  if (!partes) return String(valor);
-  const { mes, dia } = partes;
-  return `${dia}/${mes}`;
-}
-
 /** Converte DD/MM/AAAA ou ISO antigo para o dia da semana. */
 export function formatarDiaHora(valor, hora) {
   if (!valor) return hora ?? '';

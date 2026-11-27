@@ -14,7 +14,7 @@ import { ScreenTemplate } from '../components/templates/ScreenTemplate';
 import { listarElenco } from '../services/jogador';
 import { buscarPartida } from '../services/partida';
 import { cores, espacamentos, raios } from '../theme';
-import { formatarCoordenadas, formatarData, formatarDiaHora } from '../utils/formato';
+import { formatarCoordenadas, formatarData } from '../utils/formato';
 
 function Elenco({ titulo, jogadores }) {
   return (
@@ -81,13 +81,10 @@ export function PartidaDetalheScreen({ route }) {
   return (
     <ScreenTemplate>
       <View style={styles.placar}>
-        <View style={styles.topo}>
-          <Label variante="rotulo">{partida.rodada}</Label>
-          <Badge
-            texto={finalizada ? 'Finalizado' : 'Agendado'}
-            variante={finalizada ? 'neutro' : 'destaque'}
-          />
-        </View>
+        <Badge
+          texto={finalizada ? 'Finalizado' : 'Agendado'}
+          variante={finalizada ? 'neutro' : 'destaque'}
+        />
 
         <View style={styles.confronto}>
           <TeamBadge time={partida.mandante} />
@@ -109,11 +106,7 @@ export function PartidaDetalheScreen({ route }) {
         <View style={styles.infos}>
           <InfoChip
             icone="CalendarClock"
-            texto={
-              finalizada
-                ? formatarData(partida.data)
-                : formatarDiaHora(partida.data, partida.hora)
-            }
+            texto={`${formatarData(partida.data)} · ${partida.hora}`}
           />
           <InfoChip icone="MapPin" texto={partida.local} />
         </View>
@@ -143,11 +136,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: cores.borda,
     padding: espacamentos.tela,
-  },
-  topo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
   },
   confronto: {
     flexDirection: 'row',

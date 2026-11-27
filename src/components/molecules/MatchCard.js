@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { STATUS_PARTIDA } from '../../constants/campeonato';
 import { cores, espacamentos, raios } from '../../theme';
-import { formatarDataCurta } from '../../utils/formato';
+import { formatarData } from '../../utils/formato';
 import { Badge } from '../atoms/Badge';
 import { Button } from '../atoms/Button';
 import { Label } from '../atoms/Label';
@@ -20,9 +20,7 @@ export const MatchCard = memo(function MatchCard({ partida, mandante, visitante,
   return (
     <View style={styles.card}>
       <View style={styles.topo}>
-        <Label variante="rotulo">
-          {partida.rodada} · {formatarDataCurta(partida.data)}
-        </Label>
+        <Label variante="rotulo">{formatarData(partida.data)}</Label>
         <Badge
           texto={finalizada ? 'Finalizado' : 'Agendado'}
           variante={finalizada ? 'neutro' : 'destaque'}
@@ -51,12 +49,12 @@ export const MatchCard = memo(function MatchCard({ partida, mandante, visitante,
           onPress={() => onAbrir?.(partida)}
           style={styles.botao}
         />
-      ) : (
-        <View style={styles.infos}>
-          <InfoChip icone="Clock" texto={partida.hora} />
-          <InfoChip icone="MapPin" texto={partida.local} />
-        </View>
-      )}
+      ) : null}
+
+      <View style={styles.infos}>
+        <InfoChip icone="Clock" texto={partida.hora} />
+        <InfoChip icone="MapPin" texto={partida.local} />
+      </View>
     </View>
   );
 });

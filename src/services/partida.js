@@ -69,7 +69,6 @@ export async function criarPartida({
   data,
   hora,
   local,
-  rodada,
   coordenadas = null,
 }) {
   await aguardar();
@@ -87,7 +86,6 @@ export async function criarPartida({
 
   const nova = {
     id: `p${Date.now().toString(36)}`,
-    rodada: rodada.trim(),
     data,
     hora,
     local: local.trim(),

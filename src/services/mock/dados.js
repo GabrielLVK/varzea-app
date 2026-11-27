@@ -113,7 +113,6 @@ export const JOGADORES_SEED = [
 export const PARTIDAS_SEED = [
   {
     id: 'f1',
-    rodada: 'Rodada 3',
     data: '10/09/2026',
     hora: '15:00',
     local: 'Campo do Zé',
@@ -125,7 +124,6 @@ export const PARTIDAS_SEED = [
   },
   {
     id: 'f2',
-    rodada: 'Rodada 4',
     data: '17/09/2026',
     hora: '15:30',
     local: 'Campo do Zé',
@@ -139,8 +137,8 @@ export const PARTIDAS_SEED = [
 
 /**
  * A classificação é mantida como dado próprio (e não recalculada a partir
- * das partidas) porque o campeonato começou antes do app: as quatro rodadas
- * já disputadas não estão cadastradas como partidas.
+ * das partidas) porque parte do histórico do campeonato começou antes do app
+ * e não está cadastrada como partidas.
  */
 export const CLASSIFICACAO_SEED = [
   { timeId: 'a', pontos: 12, jogos: 4, vitorias: 4, empates: 0, derrotas: 0, golsPro: 15, golsContra: 3 },

@@ -200,21 +200,18 @@ export function AdminJogosScreen() {
                     : 'Excluir partida'
                 }>
                 <View style={styles.conteudoItem}>
-                  <View style={styles.cabecalhoItem}>
-                    <Label variante="rotulo">{partida.rodada}</Label>
-                    <Badge
-                      texto={
-                        partida.status === STATUS_PARTIDA.finalizado
-                          ? 'Finalizado'
-                          : 'Agendado'
-                      }
-                      variante={
-                        partida.status === STATUS_PARTIDA.finalizado
-                          ? 'neutro'
-                          : 'destaque'
-                      }
-                    />
-                  </View>
+                  <Badge
+                    texto={
+                      partida.status === STATUS_PARTIDA.finalizado
+                        ? 'Finalizado'
+                        : 'Agendado'
+                    }
+                    variante={
+                      partida.status === STATUS_PARTIDA.finalizado
+                        ? 'neutro'
+                        : 'destaque'
+                    }
+                  />
 
                   {partida.status === STATUS_PARTIDA.finalizado ? (
                     <View style={styles.placar}>
@@ -243,9 +240,8 @@ export function AdminJogosScreen() {
                       <Icone nome="Clock" tamanho={14} cor={cores.textoSecundario} />
                       <Label variante="legenda">
                         {formatarData(partida.data)}
-                        {partida.status === STATUS_PARTIDA.finalizado
-                          ? ''
-                          : ` · ${partida.hora}`}
+                        {' · '}
+                        {partida.hora}
                       </Label>
                     </View>
                     <View style={styles.info}>
@@ -283,12 +279,6 @@ const styles = StyleSheet.create({
   filtroAtivo: { backgroundColor: cores.primaria },
   pressionado: { opacity: 0.75 },
   conteudoItem: { gap: espacamentos.xs },
-  cabecalhoItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: espacamentos.sm,
-  },
   placar: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { LIMITES_SUMULA } from '../../constants/campeonato';
 import { cores, espacamentos, raios } from '../../theme';
+import { formatarData } from '../../utils/formato';
 import { erroVisivel, primeiroErro, validarPlacar, validarSelecao } from '../../utils/validacao';
 import { Button } from '../atoms/Button';
 import { Label } from '../atoms/Label';
@@ -82,7 +83,7 @@ export function FormSumula({
         valor={partidaId}
         opcoes={partidas.map(item => ({
           valor: item.id,
-          rotulo: `${item.rodada}: ${item.mandante?.nome} x ${item.visitante?.nome}`,
+          rotulo: `${item.mandante?.nome} x ${item.visitante?.nome} · ${formatarData(item.data)} · ${item.hora} · ${item.local}`,
         }))}
         aoSelecionar={selecionar}
         onBlur={() => tocar('partidaId')}

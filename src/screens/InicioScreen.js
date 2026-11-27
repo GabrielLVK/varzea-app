@@ -82,9 +82,7 @@ export function InicioScreen({ navigation }) {
       status={
         finalizado
           ? 'Campeonato finalizado'
-          : partida
-            ? `Fase de Grupos · ${partida.rodada}`
-            : 'Fase de Grupos'
+          : 'Fase de Grupos'
       }
       onVoltar={() => voltarAoHub(navigation)}
       onAbrirAdmin={() => navigation.navigate('AdminLogin')}

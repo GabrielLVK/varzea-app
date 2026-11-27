@@ -1,8 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { cores, espacamentos, raios } from '../../theme';
-import { formatarDiaHora } from '../../utils/formato';
-import { Badge } from '../atoms/Badge';
+import { formatarData } from '../../utils/formato';
 import { Button } from '../atoms/Button';
 import { Label } from '../atoms/Label';
 import { InfoChip } from '../molecules/InfoChip';
@@ -21,12 +20,9 @@ export function ProximaPartida({ partida, onAbrir }) {
   return (
     <View style={styles.secao}>
       <View style={styles.card}>
-        <View style={styles.topo}>
-          <Label variante="rotulo" cor={cores.primaria}>
-            Próxima Partida
-          </Label>
-          <Badge texto={partida.rodada} variante="destaque" />
-        </View>
+        <Label variante="rotulo" cor={cores.primaria}>
+          Próxima Partida
+        </Label>
 
         <View style={styles.confronto}>
           <TeamBadge time={partida.mandante} />
@@ -39,7 +35,7 @@ export function ProximaPartida({ partida, onAbrir }) {
         <View style={styles.infos}>
           <InfoChip
             icone="CalendarClock"
-            texto={formatarDiaHora(partida.data, partida.hora)}
+            texto={`${formatarData(partida.data)} · ${partida.hora}`}
           />
           <InfoChip icone="MapPin" texto={partida.local} />
         </View>
@@ -63,12 +59,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: cores.borda,
     padding: espacamentos.tela,
-  },
-  topo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: espacamentos.sm,
   },
   confronto: {
     flexDirection: 'row',
