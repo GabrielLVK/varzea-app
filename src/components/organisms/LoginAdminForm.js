@@ -17,6 +17,7 @@ import { FormField } from '../molecules/FormField';
 export function LoginAdminForm({ onSubmit, carregando = false, erro = null }) {
   const [login, setLogin] = useState('');
   const [senha, setSenha] = useState('');
+  const [mostrarSenha, setMostrarSenha] = useState(false);
   const [tocados, setTocados] = useState({});
   const senhaRef = useRef(null);
 
@@ -73,7 +74,10 @@ export function LoginAdminForm({ onSubmit, carregando = false, erro = null }) {
         onChangeText={setSenha}
         onBlur={() => tocar('senha')}
         mensagemErro={erroVisivel(tocados, erros, 'senha')}
-        secureTextEntry
+        secureTextEntry={!mostrarSenha}
+        iconeDireita={mostrarSenha ? 'EyeOff' : 'Eye'}
+        rotuloIconeDireita={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
+        onPressIconeDireita={() => setMostrarSenha(atual => !atual)}
         autoComplete="current-password"
         textContentType="password"
         returnKeyType="go"

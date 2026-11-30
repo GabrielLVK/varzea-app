@@ -1,11 +1,22 @@
 import { forwardRef, useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { cores, espacamentos, raios, tipografia } from '../../theme';
 import { Icone } from './Icone';
 
 export const Input = forwardRef(function Input(
-  { erro = false, icone, style, containerStyle, onFocus, onBlur, ...props },
+  {
+    erro = false,
+    icone,
+    iconeDireita,
+    rotuloIconeDireita,
+    onPressIconeDireita,
+    style,
+    containerStyle,
+    onFocus,
+    onBlur,
+    ...props
+  },
   ref,
 ) {
   const [focado, setFocado] = useState(false);
@@ -39,6 +50,15 @@ export const Input = forwardRef(function Input(
           onBlur?.(evento);
         }}
       />
+      {iconeDireita ? (
+        <Pressable
+          onPress={onPressIconeDireita}
+          accessibilityRole="button"
+          accessibilityLabel={rotuloIconeDireita}
+          style={({ pressed }) => [styles.acaoDireita, pressed && styles.pressionado]}>
+          <Icone nome={iconeDireita} tamanho={18} cor={cores.textoSecundario} />
+        </Pressable>
+      ) : null}
     </View>
   );
 });
@@ -64,4 +84,11 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: cores.texto,
   },
+  acaoDireita: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pressionado: { opacity: 0.65 },
 });
