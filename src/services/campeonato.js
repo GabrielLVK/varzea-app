@@ -6,7 +6,13 @@ import {
   PARTIDAS_SEED,
   TIMES_SEED,
 } from './mock/dados';
-import { obterColecao, obterLocal, salvarColecao, salvarLocal } from './storage';
+import {
+  obterColecao,
+  obterLocal,
+  removerLocal,
+  salvarColecao,
+  salvarLocal,
+} from './storage';
 
 const CHAVE_CAMPEONATOS = 'varzea_campeonatos';
 const CHAVE_CAMPEONATO_ATIVO = 'varzea_campeonato_ativo';
@@ -136,6 +142,48 @@ export async function criarCampeonato({ nome, logo = null }) {
   };
   await salvarColecao(CHAVE_CAMPEONATOS, [...campeonatos, novo]);
   return novo;
+}
+
+export async function excluirCampeonato(id) {
+  const campeonatos = await obterListaCompleta();
+  const campeonato = campeonatos.find(item => item.id === id);
+  if (!campeonato) {
+    throw new ApiError('Campeonato não encontrado.', 404, 'local');
+  }
+
+  const campeonatoAtivo = await obterCampeonatoAtivoId();
+  if (campeonatoAtivo !== id) {
+    throw new ApiError(
+      'Só é possível excluir o campeonato que está selecionado.',
+      400,
+      'local',
+    );
+  }
+
+  const restantes = campeonatos.filter(item => item.id !== id);
+
+  await Promise.all(
+    Object.values(CHAVES).map(async chave => {
+      const registros = await obterColecao(chave, []);
+      await salvarColecao(
+        chave,
+        registros.filter(registro => registro.campeonatoId !== id),
+      );
+    }),
+  );
+  await removerLocal(`varzea_campeonato_finalizado_${id}`);
+  await salvarColecao(CHAVE_CAMPEONATOS, restantes);
+
+  if (restantes.length > 0) {
+    campeonatoAtivoId = restantes[0].id;
+    await salvarLocal(CHAVE_CAMPEONATO_ATIVO, campeonatoAtivoId);
+  } else {
+    campeonatoAtivoId = null;
+    inicializacao = null;
+    await removerLocal(CHAVE_CAMPEONATO_ATIVO);
+  }
+
+  return campeonato;
 }
 
 export async function obterColecaoCampeonato(chave, seed) {

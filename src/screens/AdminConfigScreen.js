@@ -7,6 +7,11 @@ import { Label } from '../components/atoms/Label';
 import { ErrorMessage } from '../components/molecules/ErrorMessage';
 import { SectionCard } from '../components/molecules/SectionCard';
 import { ScreenTemplate } from '../components/templates/ScreenTemplate';
+import { ID_PILHA_RAIZ } from '../navigation/acoes';
+import {
+  excluirCampeonato,
+  obterCampeonatoAtivo,
+} from '../services/campeonato';
 import {
   cancelarAvisos,
   configurarNotificacoes,
@@ -16,9 +21,11 @@ import {
 import { obterPreferencias, salvarPreferencias } from '../services/preferencias';
 import { cores, espacamentos, raios } from '../theme';
 
-export function AdminConfigScreen() {
+export function AdminConfigScreen({ navigation }) {
   const [prefs, setPrefs] = useState(null);
+  const [campeonato, setCampeonato] = useState(null);
   const [ocupado, setOcupado] = useState(false);
+  const [excluindo, setExcluindo] = useState(false);
   const [erro, setErro] = useState(null);
 
   useEffect(() => {
@@ -28,11 +35,18 @@ export function AdminConfigScreen() {
   useFocusEffect(
     useCallback(() => {
       let ativo = true;
-      obterPreferencias().then(preferencias => {
-        if (ativo) setPrefs(preferencias);
-      }).catch(e => {
-        if (ativo) setErro(e.message);
-      });
+      Promise.all([
+        obterPreferencias(),
+        obterCampeonatoAtivo(),
+      ])
+        .then(([preferencias, campeonatoAtivo]) => {
+          if (!ativo) return;
+          setPrefs(preferencias);
+          setCampeonato(campeonatoAtivo);
+        })
+        .catch(e => {
+          if (ativo) setErro(e.message);
+        });
       return () => {
         ativo = false;
       };
@@ -77,6 +91,36 @@ export function AdminConfigScreen() {
       setErro(e.message);
     } finally {
       setOcupado(false);
+    }
+  }
+
+  function confirmarExclusao() {
+    if (!campeonato) return;
+
+    Alert.alert(
+      'Excluir campeonato?',
+      `Tem certeza que deseja excluir "${campeonato.nome}"? As equipes, jogadores, jogos, resultados e classificação deste campeonato serão excluídos permanentemente. Os outros campeonatos e seus dados serão mantidos.`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Excluir campeonato',
+          style: 'destructive',
+          onPress: () => handleExcluir(campeonato.id),
+        },
+      ],
+    );
+  }
+
+  async function handleExcluir(id) {
+    setExcluindo(true);
+    setErro(null);
+    try {
+      await excluirCampeonato(id);
+      navigation.getParent(ID_PILHA_RAIZ)?.navigate('AdminCampeonatos');
+    } catch (e) {
+      setErro(e.message);
+    } finally {
+      setExcluindo(false);
     }
   }
 
@@ -142,6 +186,26 @@ export function AdminConfigScreen() {
           preferências ficam no armazenamento comum e sobrevivem a ele.
         </Label>
       </SectionCard>
+
+      <SectionCard
+        titulo="Zona de perigo"
+        descricao="A exclusão é permanente e remove apenas este campeonato."
+        style={styles.zonaPerigo}>
+        <Label variante="legenda" style={styles.notaPerigo}>
+          {campeonato
+            ? `Campeonato selecionado: ${campeonato.nome}. Equipes, jogadores, jogos, resultados e classificação vinculados a ele também serão apagados.`
+            : 'Carregando campeonato selecionado...'}
+        </Label>
+        <Button
+          title="Excluir campeonato"
+          icone="Trash2"
+          variante="perigo"
+          onPress={confirmarExclusao}
+          carregando={excluindo}
+          desabilitado={!campeonato || excluindo}
+          style={styles.botaoExcluir}
+        />
+      </SectionCard>
     </ScreenTemplate>
   );
 }
@@ -165,4 +229,7 @@ const styles = StyleSheet.create({
   travada: { opacity: 0.45 },
   botao: { marginTop: espacamentos.md },
   nota: { marginTop: espacamentos.md, lineHeight: 18 },
+  zonaPerigo: { marginTop: espacamentos.md },
+  notaPerigo: { lineHeight: 18 },
+  botaoExcluir: { marginTop: espacamentos.md },
 });

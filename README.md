@@ -86,7 +86,7 @@ desbloqueado e não vai para backup nem para outro aparelho.
 | Painel · Jogos | agendar confrontos |
 | Painel · Súmula | lançar placar e eventos (gols e cartões) |
 | Painel · Câmera e GPS | estado das permissões e teste de cada recurso nativo |
-| Painel · Configurações | ligar/desligar avisos e marcar o campeonato como finalizado |
+| Painel · Configurações | ligar/desligar avisos, marcar o campeonato como finalizado e excluir o campeonato selecionado com seus dados |
 
 Publicar uma súmula atualiza o placar, o cartel dos jogadores e a
 classificação — e o resultado aparece nas telas do torcedor.
