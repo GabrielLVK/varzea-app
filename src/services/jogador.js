@@ -8,6 +8,19 @@ function normalizarIdade(idade) {
   return texto ? Number(texto) : null;
 }
 
+function normalizarAssistencias(assistencias) {
+  const texto = String(assistencias ?? '').trim();
+  const quantidade = Number(texto);
+  if (!texto || !Number.isInteger(quantidade) || quantidade < 0) {
+    throw new ApiError(
+      'O número de assistências deve ser um inteiro igual ou maior que zero.',
+      400,
+      'local',
+    );
+  }
+  return quantidade;
+}
+
 /** acrescenta o nome do time a cada jogador, para as listas não precisarem cruzar */
 async function comTime(jogadores) {
   const times = await obterColecaoCampeonato(CHAVES.times, TIMES_SEED);
@@ -72,7 +85,7 @@ export async function criarJogador({ timeId, nome, numero, idade, foto = null })
 
 export async function atualizarJogador(
   id,
-  { timeId, nome, numero, idade, foto = null },
+  { timeId, nome, numero, idade, foto = null, assistencias },
 ) {
   await aguardar();
   const [jogadores, times] = await Promise.all([
@@ -82,6 +95,8 @@ export async function atualizarJogador(
   if (!times.some(time => time.id === timeId)) {
     throw new ApiError('Selecione uma equipe deste campeonato.', 400, 'local');
   }
+  const assistenciasAtualizadas =
+    assistencias === undefined ? undefined : normalizarAssistencias(assistencias);
 
   const numeroInt = Number(numero);
   const repetido = jogadores.some(
@@ -107,6 +122,9 @@ export async function atualizarJogador(
           numero: numeroInt,
           idade: normalizarIdade(idade),
           foto,
+          ...(assistenciasAtualizadas === undefined
+            ? {}
+            : { assistencias: assistenciasAtualizadas }),
         }
       : jogador,
   );

@@ -7,6 +7,7 @@ import {
   primeiroErro,
   validarNome,
   validarIdade,
+  validarAssistencias,
   validarNumeroCamisa,
   validarSelecao,
 } from '../../utils/validacao';
@@ -30,6 +31,7 @@ export function FormJogador({
   const [nome, setNome] = useState('');
   const [numero, setNumero] = useState('');
   const [idade, setIdade] = useState('');
+  const [assistencias, setAssistencias] = useState('0');
   const [foto, setFoto] = useState(null);
   const [tocados, setTocados] = useState({});
   const numeroRef = useRef(null);
@@ -41,6 +43,7 @@ export function FormJogador({
     setNome(jogador?.nome ?? '');
     setNumero(jogador?.numero ? String(jogador.numero) : '');
     setIdade(jogador?.idade ? String(jogador.idade) : '');
+    setAssistencias(String(jogador?.assistencias ?? 0));
     setFoto(jogador?.foto ?? null);
     setTocados({});
   }, [jogador]);
@@ -50,6 +53,7 @@ export function FormJogador({
     nome: validarNome(nome, { rotulo: 'nome do jogador' }),
     numero: validarNumeroCamisa(numero),
     idade: validarIdade(idade),
+    assistencias: editando ? validarAssistencias(assistencias) : null,
   };
 
   function tocar(campo) {
@@ -57,10 +61,23 @@ export function FormJogador({
   }
 
   function enviar() {
-    setTocados({ timeId: true, nome: true, numero: true, idade: true });
+    setTocados({
+      timeId: true,
+      nome: true,
+      numero: true,
+      idade: true,
+      assistencias: editando,
+    });
     if (primeiroErro(erros) || carregando) return;
 
-    onSubmit({ timeId, nome: nome.trim(), numero, idade, foto });
+    onSubmit({
+      timeId,
+      nome: nome.trim(),
+      numero,
+      idade,
+      foto,
+      ...(editando ? { assistencias } : {}),
+    });
   }
 
   return (
@@ -137,6 +154,18 @@ export function FormJogador({
         keyboardType="number-pad"
         maxLength={3}
       />
+
+      {editando ? (
+        <FormField
+          label="Assistências"
+          placeholder="0"
+          value={assistencias}
+          onChangeText={setAssistencias}
+          onBlur={() => tocar('assistencias')}
+          mensagemErro={erroVisivel(tocados, erros, 'assistencias')}
+          keyboardType="number-pad"
+        />
+      ) : null}
 
       <Button
         title={editando ? 'Salvar Alterações' : 'Cadastrar Jogador'}

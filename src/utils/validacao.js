@@ -71,6 +71,17 @@ export function validarIdade(valor) {
   return null;
 }
 
+export function validarAssistencias(valor) {
+  const texto = String(valor ?? '').trim();
+  if (!texto) return 'Informe o número de assistências.';
+  const numero = Number(texto);
+  if (!Number.isInteger(numero)) {
+    return 'O número de assistências deve ser inteiro.';
+  }
+  if (numero < 0) return 'As assistências não podem ser negativas.';
+  return null;
+}
+
 export function validarPlacar(valor) {
   const texto = String(valor ?? '').trim();
   if (texto === '') return 'Informe o placar.';
