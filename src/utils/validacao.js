@@ -82,6 +82,15 @@ export function validarAssistencias(valor) {
   return null;
 }
 
+export function validarGols(valor) {
+  const texto = String(valor ?? '').trim();
+  if (!texto) return 'Informe o número de gols.';
+  const numero = Number(texto);
+  if (!Number.isInteger(numero)) return 'O número de gols deve ser inteiro.';
+  if (numero < 0) return 'Os gols não podem ser negativos.';
+  return null;
+}
+
 export function validarPlacar(valor) {
   const texto = String(valor ?? '').trim();
   if (texto === '') return 'Informe o placar.';

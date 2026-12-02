@@ -8,6 +8,7 @@ import {
   validarNome,
   validarIdade,
   validarAssistencias,
+  validarGols,
   validarNumeroCamisa,
   validarSelecao,
 } from '../../utils/validacao';
@@ -31,6 +32,7 @@ export function FormJogador({
   const [nome, setNome] = useState('');
   const [numero, setNumero] = useState('');
   const [idade, setIdade] = useState('');
+  const [gols, setGols] = useState('0');
   const [assistencias, setAssistencias] = useState('0');
   const [foto, setFoto] = useState(null);
   const [tocados, setTocados] = useState({});
@@ -43,6 +45,7 @@ export function FormJogador({
     setNome(jogador?.nome ?? '');
     setNumero(jogador?.numero ? String(jogador.numero) : '');
     setIdade(jogador?.idade ? String(jogador.idade) : '');
+    setGols(String(jogador?.gols ?? 0));
     setAssistencias(String(jogador?.assistencias ?? 0));
     setFoto(jogador?.foto ?? null);
     setTocados({});
@@ -53,6 +56,7 @@ export function FormJogador({
     nome: validarNome(nome, { rotulo: 'nome do jogador' }),
     numero: validarNumeroCamisa(numero),
     idade: validarIdade(idade),
+    gols: editando ? validarGols(gols) : null,
     assistencias: editando ? validarAssistencias(assistencias) : null,
   };
 
@@ -66,6 +70,7 @@ export function FormJogador({
       nome: true,
       numero: true,
       idade: true,
+      gols: editando,
       assistencias: editando,
     });
     if (primeiroErro(erros) || carregando) return;
@@ -76,7 +81,7 @@ export function FormJogador({
       numero,
       idade,
       foto,
-      ...(editando ? { assistencias } : {}),
+      ...(editando ? { gols, assistencias } : {}),
     });
   }
 
@@ -154,6 +159,18 @@ export function FormJogador({
         keyboardType="number-pad"
         maxLength={3}
       />
+
+      {editando ? (
+        <FormField
+          label="Gols"
+          placeholder="0"
+          value={gols}
+          onChangeText={setGols}
+          onBlur={() => tocar('gols')}
+          mensagemErro={erroVisivel(tocados, erros, 'gols')}
+          keyboardType="number-pad"
+        />
+      ) : null}
 
       {editando ? (
         <FormField
