@@ -175,6 +175,12 @@ export async function publicarSumula(id, { placarMandante, placarVisitante, even
     },
   );
 
+  const eventosSalvos = eventosDaPartida.reduce((resultado, jogador) => {
+    const evento = eventos[jogador.id];
+    if (evento) resultado[jogador.id] = evento;
+    return resultado;
+  }, {});
+
   if (golsPorTime[partida.mandanteId] > golsMandante) {
     throw new ApiError(
       'A soma dos gols dos jogadores do mandante não pode ser maior que o placar.',
@@ -197,6 +203,7 @@ export async function publicarSumula(id, { placarMandante, placarVisitante, even
           ...item,
           placarMandante: golsMandante,
           placarVisitante: golsVisitante,
+          eventos: eventosSalvos,
           status: STATUS_PARTIDA.finalizado,
         }
       : item,

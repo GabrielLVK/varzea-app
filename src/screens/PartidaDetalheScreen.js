@@ -8,13 +8,72 @@ import { Label } from '../components/atoms/Label';
 import { EstadoCarga } from '../components/molecules/EstadoCarga';
 import { InfoChip } from '../components/molecules/InfoChip';
 import { ListaVazia } from '../components/molecules/ListaVazia';
+import { SectionCard } from '../components/molecules/SectionCard';
 import { SquadRow } from '../components/molecules/SquadRow';
 import { TeamBadge } from '../components/molecules/TeamBadge';
 import { ScreenTemplate } from '../components/templates/ScreenTemplate';
 import { listarElenco } from '../services/jogador';
 import { buscarPartida } from '../services/partida';
 import { cores, espacamentos, raios } from '../theme';
-import { formatarCoordenadas, formatarData } from '../utils/formato';
+import { formatarCoordenadas, formatarData, pluralizar } from '../utils/formato';
+
+function eventosDoElenco(elenco, eventos) {
+  return elenco
+    .map(jogador => ({
+      jogador,
+      ...(eventos?.[jogador.id] ?? {}),
+    }))
+    .filter(
+      evento =>
+        evento.gols > 0 ||
+        evento.assistencias > 0 ||
+        evento.amarelos > 0 ||
+        evento.vermelhos > 0,
+    );
+}
+
+function ResumoEventos({ evento }) {
+  const etiquetas = [
+    evento.gols > 0 && {
+      chave: 'gols',
+      texto: pluralizar(evento.gols, 'gol', 'gols'),
+      variante: 'primario',
+    },
+    evento.assistencias > 0 && {
+      chave: 'assistencias',
+      texto: pluralizar(evento.assistencias, 'assistência', 'assistências'),
+      variante: 'destaque',
+    },
+    evento.amarelos > 0 && {
+      chave: 'amarelos',
+      texto: pluralizar(evento.amarelos, 'cartão amarelo', 'cartões amarelos'),
+      cor: cores.cartaoAmarelo,
+    },
+    evento.vermelhos > 0 && {
+      chave: 'vermelhos',
+      texto: pluralizar(evento.vermelhos, 'cartão vermelho', 'cartões vermelhos'),
+      cor: cores.cartaoVermelho,
+    },
+  ].filter(Boolean);
+
+  return (
+    <View style={styles.etiquetasEventos}>
+      {etiquetas.map(etiqueta => (
+        <Badge
+          key={etiqueta.chave}
+          texto={etiqueta.texto}
+          variante={etiqueta.variante ?? 'neutro'}>
+          {etiqueta.cor ? (
+            <View
+              style={[styles.marcadorCartao, { backgroundColor: etiqueta.cor }]}
+              accessibilityElementsHidden
+            />
+          ) : null}
+        </Badge>
+      ))}
+    </View>
+  );
+}
 
 function Elenco({ titulo, jogadores }) {
   return (
@@ -77,6 +136,16 @@ export function PartidaDetalheScreen({ route }) {
   }
 
   const finalizada = partida.status === STATUS_PARTIDA.finalizado;
+  const equipesComEventos = [
+    {
+      titulo: partida.mandante?.nome,
+      eventos: eventosDoElenco(elencoMandante, partida.eventos),
+    },
+    {
+      titulo: partida.visitante?.nome,
+      eventos: eventosDoElenco(elencoVisitante, partida.eventos),
+    },
+  ].filter(equipe => equipe.eventos.length > 0);
 
   return (
     <ScreenTemplate>
@@ -121,6 +190,38 @@ export function PartidaDetalheScreen({ route }) {
         ) : null}
       </View>
 
+      {finalizada ? (
+        <SectionCard titulo="Eventos da Súmula" style={styles.secaoEventos}>
+          {equipesComEventos.length === 0 ? (
+            <ListaVazia
+              mensagem="Nenhum evento individual registrado nesta súmula."
+              emCartao={false}
+            />
+          ) : (
+            <View style={styles.listaEventos}>
+              {equipesComEventos.map(equipe => (
+                <View key={equipe.titulo} style={styles.equipeEventos}>
+                  <Label variante="rotulo">{equipe.titulo}</Label>
+                  {equipe.eventos.map(evento => (
+                    <View key={evento.jogador.id} style={styles.linhaEvento}>
+                      <View style={styles.numeroEvento}>
+                        <Label variante="micro" cor={cores.sobreSecundaria}>
+                          {evento.jogador.numero}
+                        </Label>
+                      </View>
+                      <View style={styles.detalheEvento}>
+                        <Label variante="corpo">{evento.jogador.nome}</Label>
+                        <ResumoEventos evento={evento} />
+                      </View>
+                    </View>
+                  ))}
+                </View>
+              ))}
+            </View>
+          )}
+        </SectionCard>
+      ) : null}
+
       <View style={styles.elencos}>
         <Elenco titulo={partida.mandante?.nome} jogadores={elencoMandante} />
         <Elenco titulo={partida.visitante?.nome} jogadores={elencoVisitante} />
@@ -153,6 +254,30 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     marginTop: espacamentos.sm + espacamentos.xs,
   },
+  secaoEventos: { marginTop: espacamentos.md },
+  listaEventos: { gap: espacamentos.md },
+  equipeEventos: { gap: espacamentos.sm },
+  linhaEvento: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: espacamentos.sm,
+    paddingVertical: espacamentos.xs,
+  },
+  numeroEvento: {
+    width: 28,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: raios.pill,
+    backgroundColor: cores.secundaria,
+  },
+  detalheEvento: { flex: 1, gap: espacamentos.xs },
+  etiquetasEventos: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: espacamentos.xs,
+  },
+  marcadorCartao: { width: 8, height: 12, borderRadius: 2 },
   elencos: { marginTop: espacamentos.md, gap: espacamentos.md },
   bloco: { gap: espacamentos.sm },
   cartaoElenco: {
