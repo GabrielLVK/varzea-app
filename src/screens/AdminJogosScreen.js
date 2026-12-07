@@ -18,8 +18,9 @@ import { criarPartida, listarPartidas, removerPartida } from '../services/partid
 import { listarTimes } from '../services/time';
 import { cores, espacamentos, raios } from '../theme';
 import { formatarData } from '../utils/formato';
+import { ID_PILHA_RAIZ } from '../navigation/acoes';
 
-export function AdminJogosScreen() {
+export function AdminJogosScreen({ navigation }) {
   const [times, setTimes] = useState([]);
   const [partidas, setPartidas] = useState([]);
   const [carregando, setCarregando] = useState(true);
@@ -116,6 +117,13 @@ export function AdminJogosScreen() {
     );
   }
 
+  function abrirPartida(partida) {
+    navigation.getParent(ID_PILHA_RAIZ)?.navigate('PartidaDetalhe', {
+      id: partida.id,
+      titulo: `${partida.mandante?.nome} x ${partida.visitante?.nome}`,
+    });
+  }
+
   if (carregando || erroLista) {
     return (
       <EstadoCarga
@@ -189,6 +197,8 @@ export function AdminJogosScreen() {
             partidasVisiveis.map(partida => (
               <AdminListItem
                 key={partida.id}
+                aoPressionar={() => abrirPartida(partida)}
+                rotuloPressionar={`Abrir partida ${partida.mandante?.nome} x ${partida.visitante?.nome}`}
                 aoExcluir={
                   partida.status === STATUS_PARTIDA.finalizado
                     ? undefined

@@ -1,11 +1,13 @@
 import { memo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { cores, espacamentos, raios } from '../../theme';
 import { IconButton } from '../atoms/IconButton';
 
 export const AdminListItem = memo(function AdminListItem({
   children,
+  aoPressionar,
+  rotuloPressionar,
   aoEditar,
   aoExcluir,
   rotuloEditar,
@@ -14,7 +16,20 @@ export const AdminListItem = memo(function AdminListItem({
 }) {
   return (
     <View style={[styles.linha, style]}>
-      <View style={styles.conteudo}>{children}</View>
+      {aoPressionar ? (
+        <Pressable
+          onPress={aoPressionar}
+          accessibilityRole="button"
+          accessibilityLabel={rotuloPressionar}
+          style={({ pressed }) => [
+            styles.conteudo,
+            pressed && styles.pressionado,
+          ]}>
+          {children}
+        </Pressable>
+      ) : (
+        <View style={styles.conteudo}>{children}</View>
+      )}
 
       {aoEditar ? (
         <IconButton nome="Pencil" rotulo={rotuloEditar} aoPressionar={aoEditar} />
@@ -43,4 +58,5 @@ const styles = StyleSheet.create({
     padding: espacamentos.sm + espacamentos.xs,
   },
   conteudo: { flex: 1 },
+  pressionado: { opacity: 0.75 },
 });
