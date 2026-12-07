@@ -16,7 +16,7 @@ import { SelectField } from '../molecules/SelectField';
 import { Stepper } from '../molecules/Stepper';
 
 function eventoVazio() {
-  return { gols: 0, amarelos: 0, vermelhos: 0 };
+  return { gols: 0, assistencias: 0, amarelos: 0, vermelhos: 0 };
 }
 
 export function FormSumula({
@@ -143,6 +143,8 @@ export function FormSumula({
                   const expandido = jogadorExpandidoId === jogador.id;
                   const resumo = [
                     evento.gols > 0 && `${evento.gols} gol${evento.gols === 1 ? '' : 's'}`,
+                    evento.assistencias > 0 &&
+                      `${evento.assistencias} assistência${evento.assistencias === 1 ? '' : 's'}`,
                     evento.amarelos > 0 && `${evento.amarelos} amarelo${evento.amarelos === 1 ? '' : 's'}`,
                     evento.vermelhos > 0 && `${evento.vermelhos} vermelho${evento.vermelhos === 1 ? '' : 's'}`,
                   ]
@@ -197,6 +199,27 @@ export function FormSumula({
                             }
                             aoAumentar={() =>
                               ajustar(jogador.id, 'gols', 1, LIMITES_SUMULA.golsMax)
+                            }
+                          />
+                          <Stepper
+                            rotulo="Assistências"
+                            valor={evento.assistencias}
+                            maximo={LIMITES_SUMULA.assistenciasMax}
+                            aoDiminuir={() =>
+                              ajustar(
+                                jogador.id,
+                                'assistencias',
+                                -1,
+                                LIMITES_SUMULA.assistenciasMax,
+                              )
+                            }
+                            aoAumentar={() =>
+                              ajustar(
+                                jogador.id,
+                                'assistencias',
+                                1,
+                                LIMITES_SUMULA.assistenciasMax,
+                              )
                             }
                           />
                           <CardToggle

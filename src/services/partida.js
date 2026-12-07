@@ -124,7 +124,7 @@ export async function removerPartida(id) {
  * Publica o resultado: grava o placar, soma os eventos no cartel de cada
  * jogador e atualiza a classificação dos dois times.
  *
- * eventos: { [jogadorId]: { gols, amarelos, vermelhos } }
+ * eventos: { [jogadorId]: { gols, assistencias, amarelos, vermelhos } }
  */
 export async function publicarSumula(id, { placarMandante, placarVisitante, eventos = {} }) {
   await aguardar();
@@ -156,6 +156,14 @@ export async function publicarSumula(id, { placarMandante, placarVisitante, even
       const gols = Number(eventos[jogador.id]?.gols ?? 0);
       if (!Number.isInteger(gols) || gols < 0) {
         throw new ApiError('A quantidade de gols dos jogadores é inválida.', 400, 'local');
+      }
+      const assistencias = Number(eventos[jogador.id]?.assistencias ?? 0);
+      if (!Number.isInteger(assistencias) || assistencias < 0) {
+        throw new ApiError(
+          'A quantidade de assistências dos jogadores é inválida.',
+          400,
+          'local',
+        );
       }
 
       totais[jogador.timeId] += gols;
@@ -209,6 +217,7 @@ export async function publicarSumula(id, { placarMandante, placarVisitante, even
     return {
       ...jogador,
       gols: jogador.gols + (evento?.gols ?? 0),
+      assistencias: (jogador.assistencias ?? 0) + (evento?.assistencias ?? 0),
       amarelos: jogador.amarelos + (evento?.amarelos ?? 0),
       vermelhos: jogador.vermelhos + (evento?.vermelhos ?? 0),
       golsSofridos: (jogador.golsSofridos ?? 0) + golsSofridos,

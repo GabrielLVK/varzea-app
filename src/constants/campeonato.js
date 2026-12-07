@@ -26,6 +26,7 @@ export const FILTROS_PARTIDA = [
 
 export const LIMITES_SUMULA = {
   golsMax: 20,
+  assistenciasMax: 20,
   amarelosMax: 2,
   vermelhosMax: 1,
 };
