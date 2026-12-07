@@ -56,7 +56,14 @@ export async function listarElenco(timeId) {
     .sort((a, b) => a.numero - b.numero);
 }
 
-export async function criarJogador({ timeId, nome, numero, idade, foto = null }) {
+export async function criarJogador({
+  timeId,
+  nome,
+  numero,
+  idade,
+  goleiro = false,
+  foto = null,
+}) {
   await aguardar();
   const [jogadores, times] = await Promise.all([
     obterColecaoCampeonato(CHAVES.jogadores, JOGADORES_SEED),
@@ -84,6 +91,7 @@ export async function criarJogador({ timeId, nome, numero, idade, foto = null })
     nome: nome.trim(),
     numero: numeroInt,
     idade: normalizarIdade(idade),
+    posicao: goleiro ? 'Goleiro' : null,
     foto,
     gols: 0,
     assistencias: 0,
@@ -98,7 +106,7 @@ export async function criarJogador({ timeId, nome, numero, idade, foto = null })
 
 export async function atualizarJogador(
   id,
-  { timeId, nome, numero, idade, foto = null, gols, assistencias },
+  { timeId, nome, numero, idade, goleiro, foto = null, gols, assistencias },
 ) {
   await aguardar();
   const [jogadores, times] = await Promise.all([
@@ -135,6 +143,9 @@ export async function atualizarJogador(
           nome: nome.trim(),
           numero: numeroInt,
           idade: normalizarIdade(idade),
+          ...(typeof goleiro === 'boolean'
+            ? { posicao: goleiro ? 'Goleiro' : null }
+            : {}),
           foto,
           ...(golsAtualizados === undefined ? {} : { gols: golsAtualizados }),
           ...(assistenciasAtualizadas === undefined

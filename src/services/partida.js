@@ -197,17 +197,21 @@ export async function publicarSumula(id, { placarMandante, placarVisitante, even
   // 2. cartel dos jogadores
   const jogadoresAtualizados = jogadores.map(jogador => {
     const evento = eventos[jogador.id];
-    if (!evento) return jogador;
+    const golsSofridos =
+      jogador.posicao === 'Goleiro' &&
+      (jogador.timeId === partida.mandanteId ||
+        jogador.timeId === partida.visitanteId)
+        ? jogador.timeId === partida.mandanteId
+          ? golsVisitante
+          : golsMandante
+        : 0;
+    if (!evento && golsSofridos === 0) return jogador;
     return {
       ...jogador,
-      gols: jogador.gols + (evento.gols ?? 0),
-      amarelos: jogador.amarelos + (evento.amarelos ?? 0),
-      vermelhos: jogador.vermelhos + (evento.vermelhos ?? 0),
-      golsSofridos:
-        jogador.posicao === 'Goleiro'
-          ? jogador.golsSofridos +
-            (jogador.timeId === partida.mandanteId ? golsVisitante : golsMandante)
-          : jogador.golsSofridos,
+      gols: jogador.gols + (evento?.gols ?? 0),
+      amarelos: jogador.amarelos + (evento?.amarelos ?? 0),
+      vermelhos: jogador.vermelhos + (evento?.vermelhos ?? 0),
+      golsSofridos: (jogador.golsSofridos ?? 0) + golsSofridos,
     };
   });
 

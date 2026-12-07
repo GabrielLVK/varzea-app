@@ -32,6 +32,7 @@ export function FormJogador({
   const [nome, setNome] = useState('');
   const [numero, setNumero] = useState('');
   const [idade, setIdade] = useState('');
+  const [goleiro, setGoleiro] = useState(false);
   const [gols, setGols] = useState('0');
   const [assistencias, setAssistencias] = useState('0');
   const [foto, setFoto] = useState(null);
@@ -45,6 +46,7 @@ export function FormJogador({
     setNome(jogador?.nome ?? '');
     setNumero(jogador?.numero ? String(jogador.numero) : '');
     setIdade(jogador?.idade ? String(jogador.idade) : '');
+    setGoleiro(jogador?.posicao === 'Goleiro');
     setGols(String(jogador?.gols ?? 0));
     setAssistencias(String(jogador?.assistencias ?? 0));
     setFoto(jogador?.foto ?? null);
@@ -80,6 +82,7 @@ export function FormJogador({
       nome: nome.trim(),
       numero,
       idade,
+      goleiro,
       foto,
       ...(editando ? { gols, assistencias } : {}),
     });
@@ -158,6 +161,16 @@ export function FormJogador({
         mensagemErro={erroVisivel(tocados, erros, 'idade')}
         keyboardType="number-pad"
         maxLength={3}
+      />
+
+      <SelectField
+        label="É goleiro?"
+        valor={goleiro}
+        opcoes={[
+          { valor: false, rotulo: 'Não' },
+          { valor: true, rotulo: 'Sim' },
+        ]}
+        aoSelecionar={setGoleiro}
       />
 
       {editando ? (
