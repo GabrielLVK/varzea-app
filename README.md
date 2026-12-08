@@ -9,6 +9,10 @@ Construído em **React Native + Expo**, com **Atomic Design**, **React Navigatio
 organização dos projetos de referência da disciplina de Desenvolvimento para
 Dispositivos Móveis.
 
+Os dados vêm de uma **API REST própria** (`varzea-api`, na pasta vizinha) com
+**PostgreSQL**. O app é só o cliente: **suba a API antes** — veja
+[Origem dos dados](#origem-dos-dados).
+
 Usa **câmera, galeria, GPS, notificações locais** e **armazenamento seguro de
 credenciais** — veja [Recursos nativos e permissões](#recursos-nativos-e-permissões).
 
@@ -16,6 +20,8 @@ credenciais** — veja [Recursos nativos e permissões](#recursos-nativos-e-perm
 
 - Node.js **22** (há um `.nvmrc` — rode `nvm use` antes dos comandos npm)
 - Expo Go no celular **ou** emulador Android / simulador iOS
+- O backend `varzea-api` rodando, com PostgreSQL — sem ele o app abre e mostra
+  erro de conexão em toda tela
 
 > Com Node 20 o Metro Bundler não inicia, e o sintoma no emulador é uma tela
 > vermelha **"Unable to load script"** — que parece erro de código, mas não é.
@@ -62,7 +68,10 @@ quem chama pede `salvarLocal` / `obterLocal` e não conhece o SecureStore:
 | Gaveta | Onde | O que guarda | Sai no logout |
 |--------|------|--------------|---------------|
 | Segredo | `expo-secure-store` (Keychain no iOS, EncryptedSharedPreferences no Android) | o token da sessão | sim |
-| Local | `AsyncStorage` | usuário, foto de perfil, preferências e as coleções do campeonato | só o que é da sessão |
+| Local | `AsyncStorage` | usuário, foto de perfil, preferências de aviso e qual campeonato está selecionado | só o que é da sessão |
+
+Campeonato, equipe, jogador e partida **não** ficam no aparelho: são do
+servidor. O que sobrou aqui é escolha de quem segura o celular.
 
 A **senha nunca é gravada** — ela só existe no estado do formulário de login.
 O cofre é aberto com `WHEN_UNLOCKED_THIS_DEVICE_ONLY`: o token exige o aparelho
@@ -137,29 +146,54 @@ nativo, exige refazer o build.
 
 ## Origem dos dados
 
-Esta versão roda com **dados locais**: os serviços leem do armazenamento do
-aparelho, partindo dos seeds de `src/services/mock/dados.js` na primeira
-abertura. `src/services/campeonato.js` cria o **Campeonato Municipal** quando
-ainda não há campeonatos e migra para ele equipes, jogadores, partidas e
-classificações antigas sem `campeonatoId`. As operações dos serviços filtram
-e salvam cada coleção usando o campeonato selecionado, sem misturar dados.
-A configuração de campeonato finalizado também é mantida por campeonato;
-preferências de notificações continuam sendo do aparelho.
+Tudo vem da API REST `varzea-api` + PostgreSQL. O caminho de qualquer tela:
 
-A troca para um backend real está isolada em `src/services/`:
+```
+tela → src/services/<recurso>.js → apiRequest → fetch → varzea-api → Postgres
+```
 
-1. `src/services/config.js` — vire `USAR_DADOS_LOCAIS` para `false` e ajuste a URL
-2. `src/services/api.js` — já traz `apiRequest`, `ApiError`, timeout e tratamento de 401
-3. reimplemente `time.js`, `jogador.js`, `partida.js`, `estatistica.js` e `auth.js`
-   em cima de `apiRequest`
+Três arquivos fazem a ponte:
 
-Nenhuma tela precisa mudar.
+| Arquivo | Papel |
+|---------|-------|
+| `src/services/config.js` | descobre a URL da API |
+| `src/services/api.js` | `apiRequest`: Bearer, timeout, 401, e upload de imagem |
+| `src/services/mapear.js` | traduz a convenção da API (`id_equipe`, `gols_sofridos`) para a das telas (`id`, `golsSofridos`) |
 
-| Ambiente | Host padrão |
-|----------|-------------|
-| iOS Simulator | `http://localhost:8080` |
-| Android Emulator | `http://10.0.2.2:8080` |
-| Dispositivo físico | IP da sua máquina na LAN |
+### Como a URL da API é escolhida
+
+A primeira que existir, nesta ordem:
+
+1. `EXPO_PUBLIC_API_URL`, se você definir
+2. **o IP do Metro, porta 8080** — o caso normal: o celular já está falando com
+   esta máquina pelo Metro, e a API está no mesmo IP
+3. `10.0.2.2:8080` no emulador Android, `localhost:8080` no resto
+
+Com a API rodando nesta máquina e o Expo Go conectado, não há nada a configurar.
+
+### Número não é campo: é soma de evento
+
+Gol, assistência, cartão e gol sofrido **não são colunas do jogador**. A súmula
+grava eventos, e classificação, artilharia e defesa são `VIEW` em SQL que somam
+esses eventos. Duas consequências práticas:
+
+- corrigir uma súmula corrige a tabela inteira sozinha;
+- republicar a mesma súmula não soma de novo (`PUT` substitui).
+
+Por isso o formulário do jogador mostra o cartel **em leitura**, e a súmula pede
+**quem pegou jogo no gol**: o gol sofrido vai para o goleiro escalado naquela
+partida, e não para todo jogador cadastrado como goleiro.
+
+### Verificação do contrato
+
+```bash
+node scripts/verificar-contrato.js   # precisa da API no ar
+```
+
+Cria um campeonato pela própria API, publica uma súmula, confere campo por campo
+se tudo o que `mapear.js` lê existe na resposta, e apaga o que criou. É o que
+pega o defeito silencioso: a API para de mandar um campo, e a tela só mostra
+vazio — sem erro nenhum.
 
 ## Estrutura (Atomic Design)
 
@@ -229,8 +263,12 @@ desempenho, e consumo de REST com carregamento e erro.
 - **Tela vermelha "Unable to load script"**: mesma causa acima.
 - **Fontes não carregam**: confira a conexão na primeira execução;
   `@expo-google-fonts/archivo` baixa os arquivos no build.
-- **Dados "presos"**: as coleções ficam no armazenamento do aparelho.
-  Desinstalar o app (ou limpar os dados) volta para os seeds.
+- **Erro de conexão em toda tela**: a API não está no ar, ou o celular não
+  alcança esta máquina. Abra `http://<ip-da-maquina>:8080/varzea/api/v1/campeonatos`
+  no navegador do celular: se não responder, é rede (firewall ou Wi-Fi
+  diferente), não o app.
+- **App abre vazio**: banco novo não tem campeonato. Entre em *Área do ADM* e
+  crie um — ou rode o seed do `varzea-api` com `--exemplo`.
 - **Permissão negada não pergunta de novo**: é o sistema, não o app — depois
   de negar duas vezes, só pelos Ajustes do aparelho.
 - **Foto sumiu**: a câmera devolve um arquivo no cache do app, e o sistema
