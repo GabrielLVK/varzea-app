@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { LIMITES_SUMULA } from '../../constants/campeonato';
+import { LIMITES_SUMULA, STATUS_PARTIDA } from '../../constants/campeonato';
 import { cores, espacamentos, raios } from '../../theme';
 import { formatarData } from '../../utils/formato';
 import { erroVisivel, primeiroErro, validarPlacar, validarSelecao } from '../../utils/validacao';
@@ -19,11 +19,24 @@ function eventoVazio() {
   return { gols: 0, assistencias: 0, amarelos: 0, vermelhos: 0 };
 }
 
+/** chave de erro/tocado do seletor de goleiro, uma por equipe */
+function campoGoleiro(timeId) {
+  return `goleiro_${timeId}`;
+}
+
+function grupoDaEquipe(timeId, time, elencos) {
+  const elenco = elencos?.[timeId] ?? [];
+  // o servidor so aceita como goleiro quem esta cadastrado como tal
+  return { timeId, time, elenco, opcoesGoleiro: elenco.filter(jogador => jogador.goleiro) };
+}
+
 export function FormSumula({
   partidas,
   elencos,
+  sumula = null,
   onSelecionarPartida,
   onSubmit,
+  onDespublicar,
   carregando = false,
   erro = null,
 }) {
@@ -33,14 +46,57 @@ export function FormSumula({
   const [eventos, setEventos] = useState({});
   const [tocados, setTocados] = useState({});
   const [jogadorExpandidoId, setJogadorExpandidoId] = useState(null);
+  const [goleiroPorEquipe, setGoleiroPorEquipe] = useState({});
 
   const partida = partidas.find(item => item.id === partidaId);
+  const publicada = partida?.status === STATUS_PARTIDA.finalizado;
+
+  /**
+   * Partida ja publicada abre com a sumula gravada no formulario, para corrigir
+   * ser editar o que esta la — e nao digitar tudo de novo e arriscar derrubar
+   * um evento por esquecimento. A sumula chega depois da selecao (vem da rede),
+   * entao e efeito, nao estado inicial.
+   */
+  useEffect(() => {
+    if (!sumula || sumula.partidaId !== partidaId) return;
+    setPlacarMandante(String(sumula.placarMandante ?? ''));
+    setPlacarVisitante(String(sumula.placarVisitante ?? ''));
+    setEventos(sumula.eventos ?? {});
+    setGoleiroPorEquipe(
+      Object.fromEntries((sumula.goleiros ?? []).map(g => [g.timeId, g.jogadorId])),
+    );
+  }, [sumula, partidaId]);
+
+  const grupos = partida
+    ? [
+        grupoDaEquipe(partida.mandanteId, partida.mandante, elencos),
+        grupoDaEquipe(partida.visitanteId, partida.visitante, elencos),
+      ]
+    : [];
 
   const erros = {
     partidaId: validarSelecao(partidaId, { rotulo: 'a partida' }),
     placarMandante: partida ? validarPlacar(placarMandante) : null,
     placarVisitante: partida ? validarPlacar(placarVisitante) : null,
   };
+
+  /**
+   * Um goleiro por equipe, obrigatorio quando a equipe tem goleiro cadastrado.
+   *
+   * E este campo que diz de quem e o gol sofrido. Sem ele a partida nao conta
+   * para o ranking de defesa, e deixar passar em silencio seria perder o dado
+   * sem ninguem notar. Equipe que nao cadastrou goleiro nao tem o que escolher,
+   * entao ali o aviso toma o lugar da trava.
+   *
+   * Um por equipe porque o gol sofrido vai inteiro para cada goleiro escalado:
+   * marcar dois na mesma partida pioraria a media dos dois.
+   */
+  for (const grupo of grupos) {
+    erros[campoGoleiro(grupo.timeId)] =
+      grupo.opcoesGoleiro.length > 0
+        ? validarSelecao(goleiroPorEquipe[grupo.timeId], { rotulo: 'o goleiro' })
+        : null;
+  }
 
   function tocar(campo) {
     setTocados(atual => ({ ...atual, [campo]: true }));
@@ -51,9 +107,15 @@ export function FormSumula({
     setPlacarMandante('');
     setPlacarVisitante('');
     setEventos({});
+    setGoleiroPorEquipe({});
     setTocados({});
     setJogadorExpandidoId(null);
     onSelecionarPartida?.(id);
+  }
+
+  function escolherGoleiro(timeId, jogadorId) {
+    setGoleiroPorEquipe(atual => ({ ...atual, [timeId]: jogadorId }));
+    tocar(campoGoleiro(timeId));
   }
 
   function ajustar(jogadorId, chave, delta, maximo) {
@@ -65,17 +127,19 @@ export function FormSumula({
   }
 
   function enviar() {
-    setTocados({ partidaId: true, placarMandante: true, placarVisitante: true });
-    if (primeiroErro(erros) || carregando) return;
-    onSubmit({ partidaId, placarMandante, placarVisitante, eventos });
-  }
+    const marcados = { partidaId: true, placarMandante: true, placarVisitante: true };
+    for (const grupo of grupos) marcados[campoGoleiro(grupo.timeId)] = true;
+    setTocados(marcados);
 
-  const grupos = partida
-    ? [
-        { time: partida.mandante, elenco: elencos?.[partida.mandanteId] ?? [] },
-        { time: partida.visitante, elenco: elencos?.[partida.visitanteId] ?? [] },
-      ]
-    : [];
+    if (primeiroErro(erros) || carregando) return;
+    onSubmit({
+      partidaId,
+      placarMandante,
+      placarVisitante,
+      eventos,
+      goleiros: Object.values(goleiroPorEquipe).filter(Boolean),
+    });
+  }
 
   return (
     <View style={styles.form}>
@@ -86,7 +150,11 @@ export function FormSumula({
         valor={partidaId}
         opcoes={partidas.map(item => ({
           valor: item.id,
-          rotulo: `${item.mandante?.nome} x ${item.visitante?.nome} · ${formatarData(item.data)} · ${item.hora} · ${item.local}`,
+          rotulo:
+            `${item.mandante?.nome} x ${item.visitante?.nome} · ${formatarData(item.data)} · ${item.hora}` +
+            (item.status === STATUS_PARTIDA.finalizado
+              ? ` · publicada ${item.placarMandante}x${item.placarVisitante}`
+              : ` · ${item.local}`),
         }))}
         aoSelecionar={selecionar}
         onBlur={() => tocar('partidaId')}
@@ -129,7 +197,27 @@ export function FormSumula({
           </View>
 
           {grupos.map(grupo => (
-            <View key={grupo.time?.id} style={styles.grupo}>
+            <View key={grupo.timeId} style={styles.grupo}>
+              {grupo.opcoesGoleiro.length > 0 ? (
+                <SelectField
+                  label={`Goleiro · ${grupo.time?.nome}`}
+                  valor={goleiroPorEquipe[grupo.timeId] ?? ''}
+                  opcoes={grupo.opcoesGoleiro.map(jogador => ({
+                    valor: jogador.id,
+                    rotulo: `${jogador.numero} · ${jogador.nome}`,
+                  }))}
+                  aoSelecionar={id => escolherGoleiro(grupo.timeId, id)}
+                  onBlur={() => tocar(campoGoleiro(grupo.timeId))}
+                  placeholder="Quem pegou jogo no gol"
+                  mensagemErro={erroVisivel(tocados, erros, campoGoleiro(grupo.timeId))}
+                />
+              ) : grupo.elenco.length > 0 ? (
+                <Label variante="legenda" cor={cores.textoSecundario}>
+                  Nenhum jogador de {grupo.time?.nome} está cadastrado como goleiro: os
+                  gols sofridos aqui não entram no ranking de defesa.
+                </Label>
+              ) : null}
+
               <Label variante="rotulo">Eventos · {grupo.time?.nome}</Label>
 
               {grupo.elenco.length === 0 ? (
@@ -258,12 +346,24 @@ export function FormSumula({
       ) : null}
 
       <Button
-        title="Salvar e Publicar Súmula"
+        title={publicada ? 'Salvar Correção da Súmula' : 'Salvar e Publicar Súmula'}
         icone="Send"
         onPress={enviar}
         carregando={carregando}
         desabilitado={!partida || carregando}
       />
+
+      {/* PUT substitui, DELETE volta a partida para agendada: as duas coisas
+          que o modelo antigo de contador nao permitia. */}
+      {publicada && onDespublicar ? (
+        <Button
+          title="Despublicar e Voltar para Agendada"
+          icone="Undo2"
+          variante="secundario"
+          onPress={() => onDespublicar(partidaId)}
+          desabilitado={carregando}
+        />
+      ) : null}
     </View>
   );
 }
