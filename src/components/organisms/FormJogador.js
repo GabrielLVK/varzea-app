@@ -7,8 +7,6 @@ import {
   primeiroErro,
   validarNome,
   validarIdade,
-  validarAssistencias,
-  validarGols,
   validarNumeroCamisa,
   validarSelecao,
 } from '../../utils/validacao';
@@ -33,8 +31,6 @@ export function FormJogador({
   const [numero, setNumero] = useState('');
   const [idade, setIdade] = useState('');
   const [goleiro, setGoleiro] = useState(false);
-  const [gols, setGols] = useState('0');
-  const [assistencias, setAssistencias] = useState('0');
   const [foto, setFoto] = useState(null);
   const [tocados, setTocados] = useState({});
   const numeroRef = useRef(null);
@@ -46,9 +42,7 @@ export function FormJogador({
     setNome(jogador?.nome ?? '');
     setNumero(jogador?.numero ? String(jogador.numero) : '');
     setIdade(jogador?.idade ? String(jogador.idade) : '');
-    setGoleiro(jogador?.posicao === 'Goleiro');
-    setGols(String(jogador?.gols ?? 0));
-    setAssistencias(String(jogador?.assistencias ?? 0));
+    setGoleiro(Boolean(jogador?.goleiro ?? jogador?.posicao === 'Goleiro'));
     setFoto(jogador?.foto ?? null);
     setTocados({});
   }, [jogador]);
@@ -58,8 +52,6 @@ export function FormJogador({
     nome: validarNome(nome, { rotulo: 'nome do jogador' }),
     numero: validarNumeroCamisa(numero),
     idade: validarIdade(idade),
-    gols: editando ? validarGols(gols) : null,
-    assistencias: editando ? validarAssistencias(assistencias) : null,
   };
 
   function tocar(campo) {
@@ -67,25 +59,10 @@ export function FormJogador({
   }
 
   function enviar() {
-    setTocados({
-      timeId: true,
-      nome: true,
-      numero: true,
-      idade: true,
-      gols: editando,
-      assistencias: editando,
-    });
+    setTocados({ timeId: true, nome: true, numero: true, idade: true });
     if (primeiroErro(erros) || carregando) return;
 
-    onSubmit({
-      timeId,
-      nome: nome.trim(),
-      numero,
-      idade,
-      goleiro,
-      foto,
-      ...(editando ? { gols, assistencias } : {}),
-    });
+    onSubmit({ timeId, nome: nome.trim(), numero, idade, goleiro, foto });
   }
 
   return (
@@ -173,28 +150,29 @@ export function FormJogador({
         aoSelecionar={setGoleiro}
       />
 
+      {/*
+        Números em leitura, não em campo editável: eles são somados das
+        súmulas no servidor. Campo editável aqui daria a impressão de que
+        dá para acertar o total por fora, e o valor voltaria na próxima
+        leitura. Para corrigir um gol, corrige-se a súmula da partida.
+      */}
       {editando ? (
-        <FormField
-          label="Gols"
-          placeholder="0"
-          value={gols}
-          onChangeText={setGols}
-          onBlur={() => tocar('gols')}
-          mensagemErro={erroVisivel(tocados, erros, 'gols')}
-          keyboardType="number-pad"
-        />
-      ) : null}
-
-      {editando ? (
-        <FormField
-          label="Assistências"
-          placeholder="0"
-          value={assistencias}
-          onChangeText={setAssistencias}
-          onBlur={() => tocar('assistencias')}
-          mensagemErro={erroVisivel(tocados, erros, 'assistencias')}
-          keyboardType="number-pad"
-        />
+        <View style={styles.cartel}>
+          <Label variante="rotulo">Cartel no campeonato</Label>
+          <Label variante="corpo">
+            {jogador?.gols ?? 0} {(jogador?.gols ?? 0) === 1 ? 'gol' : 'gols'}
+            {' · '}
+            {jogador?.assistencias ?? 0}{' '}
+            {(jogador?.assistencias ?? 0) === 1 ? 'assistência' : 'assistências'}
+            {' · '}
+            {jogador?.amarelos ?? 0} amarelo{(jogador?.amarelos ?? 0) === 1 ? '' : 's'}
+            {' · '}
+            {jogador?.vermelhos ?? 0} vermelho{(jogador?.vermelhos ?? 0) === 1 ? '' : 's'}
+          </Label>
+          <Label variante="legenda">
+            Vem das súmulas. Para mudar, edite a súmula da partida.
+          </Label>
+        </View>
       ) : null}
 
       <Button
@@ -209,6 +187,14 @@ export function FormJogador({
 }
 
 const styles = StyleSheet.create({
+  cartel: {
+    gap: espacamentos.xs,
+    padding: espacamentos.sm,
+    borderRadius: raios.md,
+    backgroundColor: cores.fundo,
+    borderWidth: 1,
+    borderColor: cores.borda,
+  },
   form: {
     gap: espacamentos.md,
     backgroundColor: cores.secundaria,

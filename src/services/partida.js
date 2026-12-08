@@ -1,264 +1,160 @@
-import { STATUS_PARTIDA } from '../constants/campeonato';
-import { ApiError } from './api';
-import { aguardar } from './config';
-import {
-  CHAVES,
-  CLASSIFICACAO_SEED,
-  JOGADORES_SEED,
-  PARTIDAS_SEED,
-  TIMES_SEED,
-} from './mock/dados';
-import { obterColecaoCampeonato, salvarColecaoCampeonato } from './campeonato';
-import { chaveOrdenacaoData } from '../utils/formato';
-
-function ordenarPorData(a, b) {
-  const dataA = chaveOrdenacaoData(a.data);
-  const dataB = chaveOrdenacaoData(b.data);
-  return dataA.localeCompare(dataB) || String(a.hora).localeCompare(String(b.hora));
-}
-
-async function hidratar(partidas) {
-  const times = await obterColecaoCampeonato(CHAVES.times, TIMES_SEED);
-  const acharTime = id => times.find(time => time.id === id) ?? { id, nome: '—' };
-
-  return partidas.map(partida => ({
-    ...partida,
-    mandante: acharTime(partida.mandanteId),
-    visitante: acharTime(partida.visitanteId),
-  }));
-}
+/**
+ * Recurso REST /partidas e a súmula. Duas mudanças que vêm do servidor:
+ * publicar deixou de ser definitivo (PUT substitui, DELETE volta a agendada),
+ * e a súmula agora diz **quem pegou jogo no gol**.
+ */
+import { apiRequest } from './api';
+import { obterCampeonatoAtivoId } from './campeonato';
+import { mapearLista, mapearPartida } from './mapear';
 
 export async function listarPartidas() {
-  await aguardar();
-  const partidas = await obterColecaoCampeonato(CHAVES.partidas, PARTIDAS_SEED);
-  return hidratar([...partidas].sort(ordenarPorData));
+  const campeonatoId = await obterCampeonatoAtivoId();
+  if (!campeonatoId) return [];
+  const lista = await apiRequest(`/partidas?id_campeonato=${campeonatoId}`, { auth: false });
+  return mapearLista(lista, mapearPartida);
 }
 
 export async function listarPorStatus(status) {
-  const partidas = await listarPartidas();
-  return partidas.filter(partida => partida.status === status);
+  const campeonatoId = await obterCampeonatoAtivoId();
+  if (!campeonatoId) return [];
+  const lista = await apiRequest(
+    `/partidas?id_campeonato=${campeonatoId}&status=${status}`,
+    { auth: false },
+  );
+  return mapearLista(lista, mapearPartida);
 }
 
-/** a partida agendada mais próxima — alimenta o card da Home */
+/** A agendada mais próxima — alimenta o card da Home. */
 export async function proximaPartida() {
-  await aguardar();
-  const partidas = await obterColecaoCampeonato(CHAVES.partidas, PARTIDAS_SEED);
-  const agendadas = partidas
-    .filter(partida => partida.status === STATUS_PARTIDA.agendado)
-    .sort(ordenarPorData);
-
-  if (agendadas.length === 0) return null;
-  const [primeira] = await hidratar([agendadas[0]]);
-  return primeira;
+  const campeonatoId = await obterCampeonatoAtivoId();
+  if (!campeonatoId) return null;
+  const bruto = await apiRequest(`/partidas/proxima?id_campeonato=${campeonatoId}`, {
+    auth: false,
+  });
+  return mapearPartida(bruto);
 }
 
 export async function buscarPartida(id) {
-  await aguardar();
-  const partidas = await obterColecaoCampeonato(CHAVES.partidas, PARTIDAS_SEED);
-  const partida = partidas.find(item => item.id === id);
-  if (!partida) {
-    throw new ApiError('Partida não encontrada.', 404, 'local');
-  }
-  const [hidratada] = await hidratar([partida]);
-  return hidratada;
+  return mapearPartida(await apiRequest(`/partidas/${id}`, { auth: false }));
 }
 
-export async function criarPartida({
-  mandanteId,
-  visitanteId,
-  data,
-  hora,
-  local,
-  coordenadas = null,
-}) {
-  await aguardar();
-  const [partidas, times] = await Promise.all([
-    obterColecaoCampeonato(CHAVES.partidas, PARTIDAS_SEED),
-    obterColecaoCampeonato(CHAVES.times, TIMES_SEED),
-  ]);
-  if (
-    mandanteId === visitanteId ||
-    !times.some(time => time.id === mandanteId) ||
-    !times.some(time => time.id === visitanteId)
-  ) {
-    throw new ApiError('Selecione duas equipes diferentes deste campeonato.', 400, 'local');
-  }
-
-  const nova = {
-    id: `p${Date.now().toString(36)}`,
-    data,
-    hora,
-    local: local.trim(),
-    coordenadas,
-    mandanteId,
-    visitanteId,
-    placarMandante: null,
-    placarVisitante: null,
-    status: STATUS_PARTIDA.agendado,
-  };
-
-  await salvarColecaoCampeonato(CHAVES.partidas, [...partidas, nova]);
-  return nova;
+export async function criarPartida({ mandanteId, visitanteId, data, hora, local, coordenadas = null }) {
+  const campeonatoId = await obterCampeonatoAtivoId();
+  const criada = await apiRequest('/partidas', {
+    method: 'POST',
+    body: {
+      id_campeonato: campeonatoId,
+      id_equipe_mandante: mandanteId,
+      id_equipe_visitante: visitanteId,
+      data,
+      hora,
+      local,
+      latitude: coordenadas?.latitude ?? null,
+      longitude: coordenadas?.longitude ?? null,
+    },
+  });
+  return mapearPartida(criada);
 }
 
 export async function removerPartida(id) {
-  await aguardar();
-  const partidas = await obterColecaoCampeonato(CHAVES.partidas, PARTIDAS_SEED);
-  const partida = partidas.find(item => item.id === id);
+  await apiRequest(`/partidas/${id}`, { method: 'DELETE' });
+}
 
-  if (partida?.status === STATUS_PARTIDA.finalizado) {
-    throw new ApiError(
-      'Não é possível excluir uma partida que já teve a súmula publicada.',
-      409,
-      'local',
-    );
+/** Lê a súmula gravada, para a tela de detalhe mostrar os eventos. */
+export async function obterSumula(id) {
+  const bruto = await apiRequest(`/partidas/${id}/sumula`, { auth: false });
+  return {
+    partidaId: bruto.id_partida,
+    status: bruto.status,
+    placarMandante: bruto.placar_mandante,
+    placarVisitante: bruto.placar_visitante,
+    goleiros: (bruto.goleiros ?? []).map(g => ({
+      jogadorId: g.id_jogador,
+      nome: g.nome,
+      numero: g.numero,
+      timeId: g.id_equipe,
+    })),
+    eventos: (bruto.eventos ?? []).map(e => ({
+      jogadorId: e.id_jogador,
+      tipo: e.tipo,
+      quantidade: e.quantidade,
+      nome: e.nome,
+      numero: e.numero,
+      timeId: e.id_equipe,
+    })),
+  };
+}
+
+const TIPOS = ['gols', 'assistencias', 'amarelos', 'vermelhos'];
+
+function eventoVazio() {
+  return { gols: 0, assistencias: 0, amarelos: 0, vermelhos: 0 };
+}
+
+const TIPO_API = {
+  gols: 'gol',
+  assistencias: 'assistencia',
+  amarelos: 'amarelo',
+  vermelhos: 'vermelho',
+};
+
+/**
+ * O formulário trabalha por jogador e a API por evento. A conversão é aqui, e
+ * zeros são descartados: evento com quantidade 0 não é evento.
+ */
+function eventosParaLista(eventos = {}) {
+  const lista = [];
+  for (const [jogadorId, contagens] of Object.entries(eventos)) {
+    for (const tipo of TIPOS) {
+      const quantidade = Number(contagens?.[tipo] ?? 0);
+      if (quantidade > 0) {
+        lista.push({
+          id_jogador: Number(jogadorId),
+          tipo: TIPO_API[tipo],
+          quantidade,
+        });
+      }
+    }
   }
-
-  await salvarColecaoCampeonato(
-    CHAVES.partidas,
-    partidas.filter(partida => partida.id !== id),
-  );
+  return lista;
 }
 
 /**
- * Publica o resultado: grava o placar, soma os eventos no cartel de cada
- * jogador e atualiza a classificação dos dois times.
- *
- * eventos: { [jogadorId]: { gols, assistencias, amarelos, vermelhos } }
+ * Inverso de `eventosParaLista`, ao lado da ida para os dois nomes do mesmo
+ * tipo ("gols"/"gol") ficarem num lugar só.
  */
-export async function publicarSumula(id, { placarMandante, placarVisitante, eventos = {} }) {
-  await aguardar();
+const TIPO_APP = Object.fromEntries(
+  Object.entries(TIPO_API).map(([doApp, daApi]) => [daApi, doApp]),
+);
 
-  const [partidas, jogadores, classificacao] = await Promise.all([
-    obterColecaoCampeonato(CHAVES.partidas, PARTIDAS_SEED),
-    obterColecaoCampeonato(CHAVES.jogadores, JOGADORES_SEED),
-    obterColecaoCampeonato(CHAVES.classificacao, CLASSIFICACAO_SEED),
-  ]);
-
-  const partida = partidas.find(item => item.id === id);
-  if (!partida) {
-    throw new ApiError('Partida não encontrada.', 404, 'local');
+export function eventosPorJogador(eventos = []) {
+  const mapa = {};
+  for (const evento of eventos) {
+    const chave = TIPO_APP[evento.tipo];
+    if (!chave) continue;
+    mapa[evento.jogadorId] = { ...eventoVazio(), ...mapa[evento.jogadorId], [chave]: evento.quantidade };
   }
-  if (partida.status === STATUS_PARTIDA.finalizado) {
-    throw new ApiError('Essa partida já teve a súmula publicada.', 409, 'local');
-  }
+  return mapa;
+}
 
-  const golsMandante = Number(placarMandante);
-  const golsVisitante = Number(placarVisitante);
-  const eventosDaPartida = jogadores.filter(
-    jogador =>
-      jogador.timeId === partida.mandanteId ||
-      jogador.timeId === partida.visitanteId,
-  );
-
-  const golsPorTime = eventosDaPartida.reduce(
-    (totais, jogador) => {
-      const gols = Number(eventos[jogador.id]?.gols ?? 0);
-      if (!Number.isInteger(gols) || gols < 0) {
-        throw new ApiError('A quantidade de gols dos jogadores é inválida.', 400, 'local');
-      }
-      const assistencias = Number(eventos[jogador.id]?.assistencias ?? 0);
-      if (!Number.isInteger(assistencias) || assistencias < 0) {
-        throw new ApiError(
-          'A quantidade de assistências dos jogadores é inválida.',
-          400,
-          'local',
-        );
-      }
-
-      totais[jogador.timeId] += gols;
-      return totais;
+/**
+ * Publica ou corrige. `goleiros` são os ids de quem pegou jogo no gol; as
+ * validações pesadas rodam no servidor, em transação.
+ */
+export async function publicarSumula(id, { placarMandante, placarVisitante, eventos = {}, goleiros = [] }) {
+  const atualizada = await apiRequest(`/partidas/${id}/sumula`, {
+    method: 'PUT',
+    body: {
+      placar_mandante: Number(placarMandante),
+      placar_visitante: Number(placarVisitante),
+      goleiros: goleiros.map(Number).filter(Number.isInteger),
+      eventos: eventosParaLista(eventos),
     },
-    {
-      [partida.mandanteId]: 0,
-      [partida.visitanteId]: 0,
-    },
-  );
-
-  const eventosSalvos = eventosDaPartida.reduce((resultado, jogador) => {
-    const evento = eventos[jogador.id];
-    if (evento) resultado[jogador.id] = evento;
-    return resultado;
-  }, {});
-
-  if (golsPorTime[partida.mandanteId] > golsMandante) {
-    throw new ApiError(
-      'A soma dos gols dos jogadores do mandante não pode ser maior que o placar.',
-      400,
-      'local',
-    );
-  }
-  if (golsPorTime[partida.visitanteId] > golsVisitante) {
-    throw new ApiError(
-      'A soma dos gols dos jogadores do visitante não pode ser maior que o placar.',
-      400,
-      'local',
-    );
-  }
-
-  // 1. placar e status da partida
-  const partidasAtualizadas = partidas.map(item =>
-    item.id === id
-      ? {
-          ...item,
-          placarMandante: golsMandante,
-          placarVisitante: golsVisitante,
-          eventos: eventosSalvos,
-          status: STATUS_PARTIDA.finalizado,
-        }
-      : item,
-  );
-
-  // 2. cartel dos jogadores
-  const jogadoresAtualizados = jogadores.map(jogador => {
-    const evento = eventos[jogador.id];
-    const golsSofridos =
-      jogador.posicao === 'Goleiro' &&
-      (jogador.timeId === partida.mandanteId ||
-        jogador.timeId === partida.visitanteId)
-        ? jogador.timeId === partida.mandanteId
-          ? golsVisitante
-          : golsMandante
-        : 0;
-    if (!evento && golsSofridos === 0) return jogador;
-    return {
-      ...jogador,
-      gols: jogador.gols + (evento?.gols ?? 0),
-      assistencias: (jogador.assistencias ?? 0) + (evento?.assistencias ?? 0),
-      amarelos: jogador.amarelos + (evento?.amarelos ?? 0),
-      vermelhos: jogador.vermelhos + (evento?.vermelhos ?? 0),
-      golsSofridos: (jogador.golsSofridos ?? 0) + golsSofridos,
-    };
   });
+  return mapearPartida(atualizada);
+}
 
-  // 3. classificação dos dois times
-  const classificacaoAtualizada = classificacao.map(linha => {
-    const eMandante = linha.timeId === partida.mandanteId;
-    const eVisitante = linha.timeId === partida.visitanteId;
-    if (!eMandante && !eVisitante) return linha;
-
-    const golsPro = eMandante ? golsMandante : golsVisitante;
-    const golsContra = eMandante ? golsVisitante : golsMandante;
-    const venceu = golsPro > golsContra;
-    const empatou = golsPro === golsContra;
-
-    return {
-      ...linha,
-      jogos: linha.jogos + 1,
-      vitorias: linha.vitorias + (venceu ? 1 : 0),
-      empates: linha.empates + (empatou ? 1 : 0),
-      derrotas: linha.derrotas + (!venceu && !empatou ? 1 : 0),
-      pontos: linha.pontos + (venceu ? 3 : empatou ? 1 : 0),
-      golsPro: linha.golsPro + golsPro,
-      golsContra: linha.golsContra + golsContra,
-    };
-  });
-
-  await Promise.all([
-    salvarColecaoCampeonato(CHAVES.partidas, partidasAtualizadas),
-    salvarColecaoCampeonato(CHAVES.jogadores, jogadoresAtualizados),
-    salvarColecaoCampeonato(CHAVES.classificacao, classificacaoAtualizada),
-  ]);
-
-  return partidasAtualizadas.find(item => item.id === id);
+/** Volta a partida para agendada e descarta os eventos. */
+export async function despublicarSumula(id) {
+  await apiRequest(`/partidas/${id}/sumula`, { method: 'DELETE' });
 }

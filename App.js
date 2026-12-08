@@ -13,6 +13,7 @@ import Archivo_800ExtraBold from '@expo-google-fonts/archivo/800ExtraBold/Archiv
 import { DarkTheme, NavigationContainer } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -26,6 +27,7 @@ import { AdminCampeonatosScreen } from './src/screens/AdminCampeonatosScreen';
 import { AdminLoginScreen } from './src/screens/AdminLoginScreen';
 import { CampeonatosScreen } from './src/screens/CampeonatosScreen';
 import { PartidaDetalheScreen } from './src/screens/PartidaDetalheScreen';
+import { limparDadosLegados } from './src/services/storage';
 import { cores } from './src/theme';
 
 const Stack = createNativeStackNavigator();
@@ -48,6 +50,12 @@ export default function App() {
     Archivo_700Bold,
     Archivo_800ExtraBold,
   });
+
+  // limpa uma vez, em segundo plano, as colecoes que a versao local deixou no
+  // AsyncStorage; se falhar, tenta no proximo start
+  useEffect(() => {
+    limparDadosLegados().catch(() => {});
+  }, []);
 
   if (!fontesProntas) {
     return (

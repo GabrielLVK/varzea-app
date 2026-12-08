@@ -1,13 +1,8 @@
 /**
- * Duas gavetas de proposito diferente:
- *
- *   1. Segredo (o token) -> expo-secure-store, que usa o Keychain no iOS e o
- *      EncryptedSharedPreferences no Android.
- *   2. Dado local nao secreto (usuario, preferencias, foto, colecoes) ->
- *      AsyncStorage, que e um arquivo de chave/valor comum.
- *
- * Senha nunca e gravada. So este arquivo sabe qual gaveta e qual: quem chama
- * pede salvarLocal/obterLocal e nao conhece SecureStore.
+ * Duas gavetas: o token vai para o expo-secure-store (Keychain no iOS,
+ * EncryptedSharedPreferences no Android); o resto — usuario, preferencias,
+ * foto — para o AsyncStorage. Senha nunca e gravada, e so este arquivo
+ * conhece o SecureStore.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
@@ -98,30 +93,29 @@ export async function removerLocal(chave) {
   await AsyncStorage.removeItem(chave);
 }
 
-// --- colecoes do campeonato ------------------------------------------------
+// --- limpeza de dado antigo ------------------------------------------------
 
 /**
- * Le a colecao. Na primeira vez grava o seed recebido, para que o app ja
- * abra com o campeonato montado.
+ * Apaga as colecoes que a versao local guardava no aparelho (time, jogador,
+ * partida, classificacao), hoje sem nenhum leitor. Roda uma vez.
  */
-export async function obterColecao(chave, seed = []) {
-  const bruto = await AsyncStorage.getItem(chave);
-  if (bruto === null) {
-    await AsyncStorage.setItem(chave, JSON.stringify(seed));
-    return seed;
-  }
-  try {
-    return JSON.parse(bruto);
-  } catch {
-    return seed;
-  }
-}
+const CHAVES_LEGADAS = [
+  'varzea_times',
+  'varzea_jogadores',
+  'varzea_partidas',
+  'varzea_classificacao',
+  'varzea_campeonatos',
+];
+const CHAVE_LIMPEZA = 'varzea_limpeza_local_v1';
 
-export async function salvarColecao(chave, valor) {
-  await AsyncStorage.setItem(chave, JSON.stringify(valor));
-  return valor;
-}
+export async function limparDadosLegados() {
+  if (await AsyncStorage.getItem(CHAVE_LIMPEZA)) return false;
 
-export async function limparColecoes(chaves) {
-  await AsyncStorage.multiRemove(chaves);
+  const legadasDeFinalizacao = (await AsyncStorage.getAllKeys()).filter(chave =>
+    chave.startsWith('varzea_campeonato_finalizado_'),
+  );
+
+  await AsyncStorage.multiRemove([...CHAVES_LEGADAS, ...legadasDeFinalizacao]);
+  await AsyncStorage.setItem(CHAVE_LIMPEZA, '1');
+  return true;
 }

@@ -1,6 +1,9 @@
-import { ApiError } from './api';
-import { aguardar, USAR_DADOS_LOCAIS } from './config';
-import { ORGANIZADOR_SEED } from './mock/dados';
+/**
+ * Autenticação REST: POST /rpc/login, POST /usuarios, GET /rpc/me.
+ * Não existe mais credencial no código: o organizador é uma linha de
+ * `usuario` no servidor, com a senha só como hash bcrypt.
+ */
+import { apiRequest } from './api';
 import { limparPerfilLocal } from './perfilLocal';
 import {
   obterToken,
@@ -10,37 +13,50 @@ import {
   salvarUsuario,
 } from './storage';
 
-async function persistirSessao(usuario, token) {
-  await Promise.all([salvarToken(token), salvarUsuario(usuario)]);
-  return { token, usuario };
+function persistirSessao(dados) {
+  const usuario = {
+    id: dados.id_usuario,
+    nome: dados.nome,
+    login: dados.login,
+  };
+  return Promise.all([salvarToken(dados.token), salvarUsuario(usuario)]).then(() => ({
+    token: dados.token,
+    usuario,
+  }));
 }
 
 export async function login(loginOuEmail, senha) {
-  await aguardar(400);
-
-  if (!USAR_DADOS_LOCAIS) {
-    throw new ApiError('Backend ainda não configurado.', 0, 'rede');
-  }
-
-  const informado = String(loginOuEmail ?? '').trim().toLowerCase();
-  const esperado = ORGANIZADOR_SEED.login.toLowerCase();
-
-  if (informado !== esperado || senha !== ORGANIZADOR_SEED.senha) {
-    throw new ApiError('Usuário ou senha inválidos.', 401, 'local');
-  }
-
-  const usuario = {
-    id: ORGANIZADOR_SEED.id,
-    nome: ORGANIZADOR_SEED.nome,
-    login: ORGANIZADOR_SEED.login,
-  };
-
-  return persistirSessao(usuario, `local-${Date.now().toString(36)}`);
+  const dados = await apiRequest('/rpc/login', {
+    method: 'POST',
+    auth: false,
+    body: { login: loginOuEmail, senha },
+  });
+  return persistirSessao(dados);
 }
 
+export async function registrar({ nome, login: loginEmail, senha }) {
+  const dados = await apiRequest('/usuarios', {
+    method: 'POST',
+    auth: false,
+    body: { nome, login: loginEmail, senha },
+  });
+  return persistirSessao(dados);
+}
+
+/**
+ * Confere a sessão no servidor, não só a existência do token — senão o painel
+ * abre e só quebra na primeira ação.
+ */
 export async function sessaoAtiva() {
   const token = await obterToken();
-  return Boolean(token);
+  if (!token) return false;
+  try {
+    await apiRequest('/rpc/me');
+    return true;
+  } catch {
+    await removerToken();
+    return false;
+  }
 }
 
 export async function obterSessao() {
@@ -48,8 +64,8 @@ export async function obterSessao() {
 }
 
 /**
- * Tira da gaveta tudo que e da sessao: token, usuario, foto e ultimo campo.
- * As preferencias ficam — sao do aparelho, nao da conta.
+ * Tira da gaveta tudo que é da sessão: token, usuário, foto e último campo.
+ * As preferências ficam — são do aparelho, não da conta.
  */
 export async function logout() {
   await Promise.all([removerToken(), limparPerfilLocal()]);

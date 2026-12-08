@@ -34,7 +34,7 @@ const SECOES = [
     icone: 'Database',
     titulo: 'Sobre os dados',
     texto:
-      'Esta versão guarda tudo no próprio aparelho. Ao trocar a camada de serviços por uma API, nenhuma tela precisa ser alterada.',
+      'Campeonato, elenco e súmula ficam num servidor com banco de dados — o que o organizador publica aparece para todo mundo. A tabela, a artilharia e a defesa são recalculadas a partir das súmulas, então corrigir uma súmula corrige tudo.',
   },
 ];
 

@@ -89,11 +89,7 @@ export function LideresEstatisticas({ lideres, carregando, erro, onTentarDeNovo 
         {disciplina ? (
           <HighlightRow
             nome={disciplina.nome}
-            detalhe={pluralizar(
-              disciplina.amarelos + disciplina.vermelhos,
-              'cartão no total',
-              'cartões no total',
-            )}
+            detalhe={pluralizar(disciplina.valor, 'cartão no total', 'cartões no total')}
             escudo={disciplina.escudo}>
             <CartoesResumo
               amarelos={disciplina.amarelos}
