@@ -79,6 +79,7 @@ export function mapearPartida(bruto) {
     visitanteId: bruto.id_equipe_visitante,
     placarMandante: bruto.placar_mandante,
     placarVisitante: bruto.placar_visitante,
+    rodada: bruto.rodada ?? null,
     status: bruto.status,
     mandante: {
       id: bruto.id_equipe_mandante,

@@ -1,5 +1,5 @@
 import { useFocusEffect } from '@react-navigation/native';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { STATUS_PARTIDA } from '../constants/campeonato';
@@ -11,10 +11,18 @@ import { EstadoCarga } from '../components/molecules/EstadoCarga';
 import { ListaVazia } from '../components/molecules/ListaVazia';
 import { SectionCard } from '../components/molecules/SectionCard';
 import { SuccessMessage } from '../components/molecules/SuccessMessage';
+import { Button } from '../components/atoms/Button';
 import { FormPartida } from '../components/organisms/FormPartida';
+import { FormTabela } from '../components/organisms/FormTabela';
 import { ScreenTemplate } from '../components/templates/ScreenTemplate';
 import { avisarPartidaAgendada } from '../services/avisos';
-import { criarPartida, listarPartidas, removerPartida } from '../services/partida';
+import {
+  atualizarPartida,
+  criarPartida,
+  gerarTabela,
+  listarPartidas,
+  removerPartida,
+} from '../services/partida';
 import { listarTimes } from '../services/time';
 import { cores, espacamentos, raios } from '../theme';
 import { formatarData } from '../utils/formato';
@@ -29,6 +37,11 @@ export function AdminJogosScreen({ navigation }) {
   const [erroForm, setErroForm] = useState(null);
   const [sucesso, setSucesso] = useState(null);
   const [filtro, setFiltro] = useState('todos');
+  const [editando, setEditando] = useState(null);
+  const listaRef = useRef(null);
+  const [mostrarGerador, setMostrarGerador] = useState(false);
+  const [gerando, setGerando] = useState(false);
+  const [erroTabela, setErroTabela] = useState(null);
 
   const carregar = useCallback(async () => {
     setCarregando(true);
@@ -56,18 +69,63 @@ export function AdminJogosScreen({ navigation }) {
   async function handleSubmit(dados) {
     setSalvando(true);
     setErroForm(null);
+    const mandante = times.find(time => time.id === dados.mandanteId)?.nome;
+    const visitante = times.find(time => time.id === dados.visitanteId)?.nome;
     try {
-      await criarPartida(dados);
-      const mandante = times.find(time => time.id === dados.mandanteId)?.nome;
-      const visitante = times.find(time => time.id === dados.visitanteId)?.nome;
-      setSucesso(`Partida ${mandante} x ${visitante} agendada!`);
-      await avisarPartidaAgendada(`${mandante} x ${visitante}`, dados.data, dados.hora);
+      if (editando) {
+        await atualizarPartida(editando.id, dados);
+        setSucesso(`Partida ${mandante} x ${visitante} atualizada!`);
+        setEditando(null);
+      } else {
+        await criarPartida(dados);
+        setSucesso(`Partida ${mandante} x ${visitante} agendada!`);
+        // aviso so no agendamento: corrigir o local nao e novidade para ninguem
+        await avisarPartidaAgendada(`${mandante} x ${visitante}`, dados.data, dados.hora);
+      }
       await carregar();
     } catch (e) {
       setErroForm(e.message);
     } finally {
       setSalvando(false);
     }
+  }
+
+  async function handleGerarTabela(dados, substituir = false) {
+    setGerando(true);
+    setErroTabela(null);
+    try {
+      const { partidas: jogos, rodadas } = await gerarTabela({ ...dados, substituir });
+      setSucesso(`Tabela gerada: ${jogos} jogos em ${rodadas} rodadas.`);
+      setMostrarGerador(false);
+      await carregar();
+    } catch (e) {
+      const podeSubstituir =
+        e.status === 409 &&
+        !substituir &&
+        !partidas.some(partida => partida.status === STATUS_PARTIDA.finalizado);
+      if (podeSubstituir) {
+        confirmarSubstituicao(dados);
+        return;
+      }
+      setErroTabela(e.message);
+    } finally {
+      setGerando(false);
+    }
+  }
+
+  function confirmarSubstituicao(dados) {
+    Alert.alert(
+      'Trocar a tabela?',
+      `As ${partidas.length} partidas da agenda serão apagadas e substituídas pela nova tabela.`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Trocar tabela',
+          style: 'destructive',
+          onPress: () => handleGerarTabela(dados, true),
+        },
+      ],
+    );
   }
 
   const partidasVisiveis = partidas.filter(partida => {
@@ -135,7 +193,7 @@ export function AdminJogosScreen({ navigation }) {
   }
 
   return (
-    <ScreenTemplate>
+    <ScreenTemplate scrollRef={listaRef}>
       <SectionCard
         titulo="Agendamento de Jogos"
         descricao="Defina os confrontos, datas e locais das partidas.">
@@ -148,12 +206,40 @@ export function AdminJogosScreen({ navigation }) {
         {times.length < 2 ? (
           <ListaVazia mensagem="Cadastre pelo menos duas equipes para agendar uma partida." />
         ) : (
-          <FormPartida
-            times={times}
-            onSubmit={handleSubmit}
-            carregando={salvando}
-            erro={erroForm}
-          />
+          <>
+            {editando ? null : (
+              <Button
+                title={mostrarGerador ? 'Fechar gerador' : 'Gerar tabela automaticamente'}
+                icone="CalendarRange"
+                variante="secundario"
+                onPress={() => {
+                  setErroTabela(null);
+                  setMostrarGerador(atual => !atual);
+                }}
+              />
+            )}
+
+            {mostrarGerador && !editando ? (
+              <FormTabela
+                quantidadeTimes={times.length}
+                onSubmit={handleGerarTabela}
+                carregando={gerando}
+                erro={erroTabela}
+              />
+            ) : null}
+
+            <FormPartida
+              times={times}
+              partida={editando}
+              onSubmit={handleSubmit}
+              onCancelar={() => {
+                setEditando(null);
+                setErroForm(null);
+              }}
+              carregando={salvando}
+              erro={erroForm}
+            />
+          </>
         )}
 
         <View style={styles.lista}>
@@ -199,6 +285,15 @@ export function AdminJogosScreen({ navigation }) {
                 key={partida.id}
                 aoPressionar={() => abrirPartida(partida)}
                 rotuloPressionar={`Abrir partida ${partida.mandante?.nome} x ${partida.visitante?.nome}`}
+                aoEditar={() => {
+                  setErroForm(null);
+                  setMostrarGerador(false);
+                  setEditando(partida);
+                  // o formulario fica acima da lista: sem subir, o toque no lapis
+                  // nao mostra nada e parece que o botao nao funcionou
+                  listaRef.current?.scrollTo({ y: 0, animated: true });
+                }}
+                rotuloEditar={`Editar partida ${partida.mandante?.nome} x ${partida.visitante?.nome}`}
                 aoExcluir={
                   partida.status === STATUS_PARTIDA.finalizado
                     ? undefined
@@ -246,6 +341,16 @@ export function AdminJogosScreen({ navigation }) {
                   )}
 
                   <View style={styles.infos}>
+                    {partida.rodada ? (
+                      <View style={styles.info}>
+                        <Icone
+                          nome="CalendarRange"
+                          tamanho={14}
+                          cor={cores.textoSecundario}
+                        />
+                        <Label variante="legenda">Rodada {partida.rodada}</Label>
+                      </View>
+                    ) : null}
                     <View style={styles.info}>
                       <Icone nome="Clock" tamanho={14} cor={cores.textoSecundario} />
                       <Label variante="legenda">

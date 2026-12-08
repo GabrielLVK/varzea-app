@@ -56,8 +56,54 @@ export async function criarPartida({ mandanteId, visitanteId, data, hora, local,
   return mapearPartida(criada);
 }
 
+/** Só o que vier definido é enviado; o resto o servidor mantém. */
+export async function atualizarPartida(
+  id,
+  { mandanteId, visitanteId, data, hora, local, coordenadas },
+) {
+  const corpo = {};
+  if (mandanteId !== undefined) corpo.id_equipe_mandante = mandanteId;
+  if (visitanteId !== undefined) corpo.id_equipe_visitante = visitanteId;
+  if (data !== undefined) corpo.data = data;
+  if (hora !== undefined) corpo.hora = hora;
+  if (local !== undefined) corpo.local = local;
+  if (coordenadas !== undefined) {
+    corpo.latitude = coordenadas?.latitude ?? null;
+    corpo.longitude = coordenadas?.longitude ?? null;
+  }
+  return mapearPartida(await apiRequest(`/partidas/${id}`, { method: 'PATCH', body: corpo }));
+}
+
 export async function removerPartida(id) {
   await apiRequest(`/partidas/${id}`, { method: 'DELETE' });
+}
+
+/**
+ * Monta a tabela inteira de uma vez (todos contra todos).
+ *
+ * `substituir` troca a agenda atual; o servidor recusa se já houver súmula
+ * publicada, para não apagar resultado.
+ */
+export async function gerarTabela({
+  dataInicio,
+  hora,
+  local,
+  diasEntreRodadas,
+  turnoEReturno = false,
+  substituir = false,
+}) {
+  const campeonatoId = await obterCampeonatoAtivoId();
+  return apiRequest(`/campeonatos/${campeonatoId}/rodadas`, {
+    method: 'POST',
+    body: {
+      data_inicio: dataInicio,
+      hora,
+      local,
+      dias_entre_rodadas: diasEntreRodadas,
+      turno_e_returno: turnoEReturno,
+      substituir,
+    },
+  });
 }
 
 /** Lê a súmula gravada, para a tela de detalhe mostrar os eventos. */

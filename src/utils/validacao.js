@@ -7,6 +7,8 @@ export const LIMITES = {
   placarMax: 99,
   idadeMin: 1,
   idadeMax: 120,
+  intervaloRodadasMin: 1,
+  intervaloRodadasMax: 90,
 };
 
 /**
@@ -103,6 +105,17 @@ export function validarHora(valor) {
   const [hora, minuto] = texto.split(':').map(Number);
   if (hora > 23) return 'Hora inválida.';
   if (minuto > 59) return 'Minuto inválido.';
+  return null;
+}
+
+export function validarIntervaloRodadas(valor) {
+  const texto = String(valor ?? '').trim();
+  if (!texto) return 'Informe de quantos em quantos dias cai cada rodada.';
+  const numero = Number(texto);
+  if (!Number.isInteger(numero)) return 'O intervalo deve ser um número inteiro de dias.';
+  if (numero < LIMITES.intervaloRodadasMin || numero > LIMITES.intervaloRodadasMax) {
+    return `O intervalo deve ser entre ${LIMITES.intervaloRodadasMin} e ${LIMITES.intervaloRodadasMax} dias.`;
+  }
   return null;
 }
 
