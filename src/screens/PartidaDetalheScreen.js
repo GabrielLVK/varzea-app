@@ -13,7 +13,7 @@ import { SquadRow } from '../components/molecules/SquadRow';
 import { TeamBadge } from '../components/molecules/TeamBadge';
 import { ScreenTemplate } from '../components/templates/ScreenTemplate';
 import { listarElenco } from '../services/jogador';
-import { buscarPartida } from '../services/partida';
+import { buscarPartida, eventosPorJogador, obterSumula } from '../services/partida';
 import { cores, espacamentos, raios } from '../theme';
 import { formatarCoordenadas, formatarData, pluralizar } from '../utils/formato';
 
@@ -96,6 +96,7 @@ export function PartidaDetalheScreen({ route }) {
   const [partida, setPartida] = useState(null);
   const [elencoMandante, setElencoMandante] = useState([]);
   const [elencoVisitante, setElencoVisitante] = useState([]);
+  const [sumula, setSumula] = useState(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState(null);
 
@@ -104,14 +105,17 @@ export function PartidaDetalheScreen({ route }) {
     setErro(null);
     try {
       const encontrada = await buscarPartida(id);
-      const [casa, fora] = await Promise.all([
+      // so partida finalizada tem sumula; a terceira chamada e condicional
+      const [casa, fora, registro] = await Promise.all([
         listarElenco(encontrada.mandanteId),
         listarElenco(encontrada.visitanteId),
+        encontrada.status === STATUS_PARTIDA.finalizado ? obterSumula(id) : null,
       ]);
 
       setPartida(encontrada);
       setElencoMandante(casa);
       setElencoVisitante(fora);
+      setSumula(registro);
     } catch (e) {
       setErro(e.message);
     } finally {
@@ -136,14 +140,16 @@ export function PartidaDetalheScreen({ route }) {
   }
 
   const finalizada = partida.status === STATUS_PARTIDA.finalizado;
+  const porJogador = eventosPorJogador(sumula?.eventos);
+  const goleiros = sumula?.goleiros ?? [];
   const equipesComEventos = [
     {
       titulo: partida.mandante?.nome,
-      eventos: eventosDoElenco(elencoMandante, partida.eventos),
+      eventos: eventosDoElenco(elencoMandante, porJogador),
     },
     {
       titulo: partida.visitante?.nome,
-      eventos: eventosDoElenco(elencoVisitante, partida.eventos),
+      eventos: eventosDoElenco(elencoVisitante, porJogador),
     },
   ].filter(equipe => equipe.eventos.length > 0);
 
@@ -192,6 +198,20 @@ export function PartidaDetalheScreen({ route }) {
 
       {finalizada ? (
         <SectionCard titulo="Eventos da Súmula" style={styles.secaoEventos}>
+          {goleiros.length > 0 ? (
+            <View style={styles.goleiros}>
+              <Label variante="rotulo">No gol</Label>
+              {goleiros.map(goleiro => (
+                <Label key={goleiro.jogadorId} variante="corpo">
+                  {goleiro.numero} · {goleiro.nome} ·{' '}
+                  {goleiro.timeId === partida.mandanteId
+                    ? partida.mandante?.nome
+                    : partida.visitante?.nome}
+                </Label>
+              ))}
+            </View>
+          ) : null}
+
           {equipesComEventos.length === 0 ? (
             <ListaVazia
               mensagem="Nenhum evento individual registrado nesta súmula."
@@ -255,6 +275,7 @@ const styles = StyleSheet.create({
     marginTop: espacamentos.sm + espacamentos.xs,
   },
   secaoEventos: { marginTop: espacamentos.md },
+  goleiros: { gap: espacamentos.xs, marginBottom: espacamentos.md },
   listaEventos: { gap: espacamentos.md },
   equipeEventos: { gap: espacamentos.sm },
   linhaEvento: {
