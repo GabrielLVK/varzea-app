@@ -2,6 +2,8 @@
  * Cliente HTTP unico do app — nenhuma tela chama fetch direto.
  * Nunca logue headers.Authorization: o token vale tanto quanto a senha.
  */
+import { File, UploadType } from 'expo-file-system';
+
 import { API_PREFIX } from './config';
 import { obterToken, removerToken } from './storage';
 
@@ -97,11 +99,27 @@ export async function apiRequest(
 }
 
 /**
+ * Tipo MIME da imagem, deduzido da extensão.
+ *
+ * O iOS também devolve URI sem extensão (`ph://ABC-123`); sem a âncora no fim
+ * a "extensão" viraria a URI inteira.
+ */
+function tipoDaImagem(uri) {
+  const semQuery = String(uri).split(/[?#]/)[0];
+  const achado = /\.([a-zA-Z0-9]{3,4})$/.exec(semQuery);
+  const extensao = (achado?.[1] ?? 'jpg').toLowerCase();
+  const tipos = { png: 'image/png', webp: 'image/webp', heic: 'image/heic', heif: 'image/heic' };
+  return tipos[extensao] ?? 'image/jpeg';
+}
+
+/**
  * Envia uma imagem e devolve o caminho dela no servidor.
  *
- * O `Content-Type` NÃO é definido à mão — o fetch precisa montar o boundary do
- * multipart, e definir manualmente faz o servidor responder 400 sem explicar.
- * No React Native o FormData aceita `{ uri, name, type }`.
+ * O upload é nativo em vez de `fetch` + `FormData`: o fetch do Expo monta o
+ * multipart em JavaScript e só aceita string, Blob ou algo com `bytes()`, então
+ * a parte `{ uri, name, type }` do React Native morre em "Unsupported
+ * FormDataPart implementation". `File.upload` faz o streaming do arquivo no
+ * lado nativo, sem carregar a foto inteira na memória do JS.
  */
 export async function enviarImagem(uri, { timeoutMs = 60000 } = {}) {
   if (!uri) return null;
@@ -111,45 +129,41 @@ export async function enviarImagem(uri, { timeoutMs = 60000 } = {}) {
     throw new ApiError('Sessão expirada. Faça login novamente.', 401, 'sessao');
   }
 
-  const extensao = (uri.split('.').pop() ?? '').toLowerCase();
-  const tipo = extensao === 'png' ? 'image/png' : 'image/jpeg';
-
-  const corpo = new FormData();
-  corpo.append('arquivo', { uri, name: `imagem.${extensao || 'jpg'}`, type: tipo });
-
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
-  let response;
+  let resposta;
   try {
-    response = await fetch(`${API_PREFIX}/uploads`, {
-      method: 'POST',
+    resposta = await new File(uri).upload(`${API_PREFIX}/uploads`, {
+      uploadType: UploadType.MULTIPART,
+      fieldName: 'arquivo',
+      mimeType: tipoDaImagem(uri),
       headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
-      body: corpo,
       signal: controller.signal,
     });
   } catch (e) {
     if (e.name === 'AbortError') {
       throw new ApiError('O envio da imagem demorou demais. Tente de novo.', 0, 'timeout');
     }
-    throw new ApiError('Não foi possível enviar a imagem.', 0, 'rede');
+    // a causa real ("Network request failed", "Unable to read file"...) é a
+    // única pista quando o envio nem chega a sair do aparelho
+    throw new ApiError(`Não foi possível enviar a imagem: ${e.message}`, 0, 'rede');
   } finally {
     clearTimeout(timer);
   }
 
-  const texto = await response.text();
   let data = null;
-  if (texto) {
+  if (resposta.body) {
     try {
-      data = JSON.parse(texto);
+      data = JSON.parse(resposta.body);
     } catch {
-      data = { message: texto };
+      data = { message: resposta.body };
     }
   }
 
-  if (!response.ok) {
-    if (response.status === 401) await removerToken();
-    throw new ApiError(mensagemHttp(response.status, data), response.status, 'http');
+  if (resposta.status < 200 || resposta.status >= 300) {
+    if (resposta.status === 401) await removerToken();
+    throw new ApiError(mensagemHttp(resposta.status, data), resposta.status, 'http');
   }
 
   return data?.url ?? null;
