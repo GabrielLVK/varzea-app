@@ -24,6 +24,14 @@ function campoGoleiro(timeId) {
   return `goleiro_${timeId}`;
 }
 
+/** partida publicada mostra o placar; agendada mostra o local, que o gerador de tabela deixa vazio */
+function sufixoDaPartida(partida) {
+  if (partida.status === STATUS_PARTIDA.finalizado) {
+    return ` · publicada ${partida.placarMandante}x${partida.placarVisitante}`;
+  }
+  return partida.local ? ` · ${partida.local}` : '';
+}
+
 function grupoDaEquipe(timeId, time, elencos) {
   const elenco = elencos?.[timeId] ?? [];
   // o servidor so aceita como goleiro quem esta cadastrado como tal
@@ -142,9 +150,7 @@ export function FormSumula({
           valor: item.id,
           rotulo:
             `${item.mandante?.nome} x ${item.visitante?.nome} · ${formatarData(item.data)} · ${item.hora}` +
-            (item.status === STATUS_PARTIDA.finalizado
-              ? ` · publicada ${item.placarMandante}x${item.placarVisitante}`
-              : ` · ${item.local}`),
+            sufixoDaPartida(item),
         }))}
         aoSelecionar={selecionar}
         onBlur={() => tocar('partidaId')}

@@ -22,7 +22,7 @@ export function AdminDashboardScreen({ navigation }) {
               onPress={() => navigation.navigate(opcao.rota)}
               style={({ pressed }) => [styles.card, pressed && styles.cardPressionado]}>
               <View style={styles.icone}>
-                <Icone nome={opcao.icone} tamanho={22} cor={cores.primaria} />
+                <Icone nome={opcao.icone} tamanho={22} cor={cores.primariaClara} />
               </View>
               <View style={styles.textos}>
                 <Label variante="subtitulo">{opcao.titulo}</Label>

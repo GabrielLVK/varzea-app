@@ -1,6 +1,7 @@
 import { useNavigation, useNavigationState } from '@react-navigation/native';
 import { Pressable, ScrollView, StyleSheet } from 'react-native';
 
+import { semEsticar } from '../../constants/lista';
 import { cores, espacamentos, raios } from '../../theme';
 import { Label } from '../atoms/Label';
 
@@ -17,6 +18,7 @@ export function NavChips() {
 
   return (
     <ScrollView
+      {...semEsticar}
       horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.faixa}

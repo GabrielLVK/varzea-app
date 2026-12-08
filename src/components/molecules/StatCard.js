@@ -19,8 +19,8 @@ export function StatCard({
   return (
     <View style={styles.cartao}>
       <View style={styles.topo}>
-        <Icone nome={icone} tamanho={16} cor={cores.primaria} />
-        <Label variante="rotulo" cor={cores.primaria} numberOfLines={1} style={styles.rotulo}>
+        <Icone nome={icone} tamanho={16} cor={cores.primariaClara} />
+        <Label variante="rotulo" cor={cores.primariaClara} numberOfLines={1} style={styles.rotulo}>
           {rotulo}
         </Label>
       </View>

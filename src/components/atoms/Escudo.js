@@ -8,6 +8,16 @@ import { Label } from './Label';
 
 const TAMANHOS = { pp: 28, p: 36, md: 44, g: 48, gg: 64, gigante: 96 };
 
+// sem escudo so sobram as iniciais: 11px dentro de uma moldura de 96px vira buraco
+const VARIANTE_INICIAIS = {
+  pp: 'micro',
+  p: 'micro',
+  md: 'legenda',
+  g: 'corpo',
+  gg: 'subtitulo',
+  gigante: 'display',
+};
+
 export function Escudo({ escudo, nome, tamanho = 'md', redondo = false, style }) {
   /* a foto vive no cache do aparelho e pode sumir; aí voltamos às iniciais */
   const [falhou, setFalhou] = useState(false);
@@ -38,7 +48,9 @@ export function Escudo({ escudo, nome, tamanho = 'md', redondo = false, style })
           }
         />
       ) : (
-        <Label variante="micro" cor={cores.textoSecundario}>
+        <Label
+          variante={VARIANTE_INICIAIS[tamanho] ?? 'legenda'}
+          cor={cores.textoSecundario}>
           {iniciaisDoTime(nome)}
         </Label>
       )}
@@ -51,8 +63,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-    backgroundColor: cores.secundaria,
+    // placa branca: o escudo pode ter qualquer cor, entao entra sempre sobre
+    // o mesmo neutro — e assim ele nao some quando a linha tambem e cinza
+    backgroundColor: cores.superficie,
     borderWidth: 1,
-    borderColor: cores.borda,
+    borderColor: cores.bordaClara,
   },
 });

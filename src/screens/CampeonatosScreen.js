@@ -17,6 +17,7 @@ import { CabecalhoCampeonato } from '../components/organisms/CabecalhoCampeonato
 import { EstadoCarga } from '../components/molecules/EstadoCarga';
 import { TorcedorTemplate } from '../components/templates/TorcedorTemplate';
 import { ativarCampeonato, listarCampeonatos } from '../services/campeonato';
+import { semEsticar } from '../constants/lista';
 import { cores, espacamentos, raios } from '../theme';
 import { pluralizar } from '../utils/formato';
 
@@ -77,6 +78,7 @@ export function CampeonatosScreen({ navigation }) {
         />
       ) : (
         <ScrollView
+          {...semEsticar}
           contentContainerStyle={styles.conteudo}
           keyboardShouldPersistTaps="handled"
           refreshControl={

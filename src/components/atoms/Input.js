@@ -1,7 +1,7 @@
 import { forwardRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { cores, espacamentos, raios, tipografia } from '../../theme';
+import { cores, espacamentos, fontes, raios, tipografia } from '../../theme';
 import { Icone } from './Icone';
 
 export const Input = forwardRef(function Input(
@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
     backgroundColor: cores.superficie,
     borderWidth: 1.5,
-    borderColor: cores.borda,
+    borderColor: cores.bordaClara,
     borderRadius: raios.lg,
     paddingHorizontal: espacamentos.md,
   },
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: espacamentos.sm,
     fontSize: tipografia.corpo,
-    fontWeight: '600',
+    fontFamily: fontes.corpoSemi,
     color: cores.texto,
   },
   acaoDireita: {

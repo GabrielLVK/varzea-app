@@ -44,8 +44,10 @@ const styles = StyleSheet.create({
     gap: espacamentos.sm + espacamentos.xs,
     paddingHorizontal: espacamentos.md,
     paddingVertical: espacamentos.sm + espacamentos.xs,
-    borderBottomWidth: 1,
-    borderBottomColor: cores.borda,
+    // o fio vem em cima: separa do que veio antes sem sobrar risco solto
+    // embaixo do ultimo jogador, encostado na borda do cartao
+    borderTopWidth: 1,
+    borderTopColor: cores.borda,
   },
   numero: {
     width: 28,

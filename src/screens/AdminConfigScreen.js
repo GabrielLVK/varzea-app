@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { Alert, StyleSheet, Switch, View } from 'react-native';
 
+import { BotaoSegurar } from '../components/atoms/BotaoSegurar';
 import { Button } from '../components/atoms/Button';
 import { Label } from '../components/atoms/Label';
 import { ErrorMessage } from '../components/molecules/ErrorMessage';
@@ -94,23 +95,6 @@ export function AdminConfigScreen({ navigation }) {
     }
   }
 
-  function confirmarExclusao() {
-    if (!campeonato) return;
-
-    Alert.alert(
-      'Excluir campeonato?',
-      `Tem certeza que deseja excluir "${campeonato.nome}"? As equipes, jogadores, jogos, resultados e classificação deste campeonato serão excluídos permanentemente. Os outros campeonatos e seus dados serão mantidos.`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Excluir campeonato',
-          style: 'destructive',
-          onPress: () => handleExcluir(campeonato.id),
-        },
-      ],
-    );
-  }
-
   async function handleExcluir(id) {
     setExcluindo(true);
     setErro(null);
@@ -196,12 +180,11 @@ export function AdminConfigScreen({ navigation }) {
             ? `Campeonato selecionado: ${campeonato.nome}. Equipes, jogadores, jogos, resultados e classificação vinculados a ele também serão apagados.`
             : 'Carregando campeonato selecionado...'}
         </Label>
-        <Button
-          title="Excluir campeonato"
+        <BotaoSegurar
+          title="Segurar para excluir campeonato"
+          tituloSegurando="Solte para cancelar..."
           icone="Trash2"
-          variante="perigo"
-          onPress={confirmarExclusao}
-          carregando={excluindo}
+          onConfirmar={() => handleExcluir(campeonato.id)}
           desabilitado={!campeonato || excluindo}
           style={styles.botaoExcluir}
         />

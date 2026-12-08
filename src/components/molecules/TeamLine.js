@@ -15,7 +15,8 @@ export const TeamLine = memo(function TeamLine({ time, placar, vencedor = false 
       {typeof placar === 'number' ? (
         <Label
           variante="numero"
-          cor={vencedor ? cores.primaria : cores.textoSecundario}>
+          cor={vencedor ? cores.primariaClara : cores.textoSecundario}
+          style={vencedor && styles.placarVencedor}>
           {placar}
         </Label>
       ) : null}
@@ -30,4 +31,5 @@ const styles = StyleSheet.create({
     gap: espacamentos.sm + espacamentos.xs,
   },
   nome: { flex: 1 },
+  placarVencedor: { fontSize: 20 },
 });

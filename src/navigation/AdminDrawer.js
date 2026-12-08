@@ -19,7 +19,7 @@ import { AdminRecursosScreen } from '../screens/AdminRecursosScreen';
 import { AdminSumulaScreen } from '../screens/AdminSumulaScreen';
 import { logout } from '../services/auth';
 import { obterCampeonatoAtivo } from '../services/campeonato';
-import { cores, espacamentos } from '../theme';
+import { cores, espacamentos, veu } from '../theme';
 import { ID_PILHA_RAIZ, voltarAoHub } from './acoes';
 import { ADMIN_OPCOES } from './adminOpcoes';
 import { opcoesCabecalho } from './opcoes';
@@ -83,7 +83,7 @@ function ConteudoMenu(props) {
       style={styles.menu}
       contentContainerStyle={styles.menuConteudo}>
       <View style={styles.cabecalho}>
-        <Label variante="titulo" cor={cores.primaria}>
+        <Label variante="titulo" cor={cores.primariaClara}>
           Painel do Organizador
         </Label>
         <Label variante="legenda">{nomeCampeonato}</Label>
@@ -118,10 +118,10 @@ export function AdminDrawer() {
       screenOptions={{
         ...opcoesCabecalho,
         sceneStyle: { backgroundColor: cores.fundo },
-        drawerActiveTintColor: cores.primaria,
+        drawerActiveTintColor: cores.primariaClara,
         drawerInactiveTintColor: cores.textoSecundario,
         drawerStyle: styles.drawer,
-        overlayColor: 'rgba(0, 0, 0, 0.72)',
+        overlayColor: veu,
         sceneStyle: styles.cena,
       }}>
       <Drawer.Screen

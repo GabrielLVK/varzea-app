@@ -30,5 +30,5 @@ const styles = StyleSheet.create({
     padding: espacamentos.md,
   },
   texto: { textAlign: 'center' },
-  solto: { textAlign: 'center', marginTop: espacamentos.lg },
+  solto: { textAlign: 'center', padding: espacamentos.md },
 });

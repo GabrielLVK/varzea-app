@@ -1,5 +1,6 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { semEsticar } from '../../constants/lista';
 import { cores, espacamentos } from '../../theme';
 import { pluralizar } from '../../utils/formato';
 import { Label } from '../atoms/Label';
@@ -43,7 +44,7 @@ export function LideresEstatisticas({ lideres, carregando, erro, onTentarDeNovo 
   const { assistencias, artilheiros, defesa, ataqueFraco, disciplina } = lideres ?? {};
 
   return (
-    <ScrollView contentContainerStyle={styles.conteudo}>
+    <ScrollView {...semEsticar} contentContainerStyle={styles.conteudo}>
       <LeaderCard icone="Handshake" rotulo="Top Assistências">
         <Ranking jogadores={assistencias} vazio="Nenhuma assistência registrada." />
       </LeaderCard>

@@ -5,7 +5,8 @@
 import { useState } from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, View } from 'react-native';
 
-import { cores, espacamentos, raios, tipografia } from '../../theme';
+import { semEsticar } from '../../constants/lista';
+import { cores, espacamentos, fontes, raios, veu } from '../../theme';
 import { Icone } from './Icone';
 import { Label } from './Label';
 
@@ -66,6 +67,7 @@ export function Select({
             </View>
 
             <FlatList
+              {...semEsticar}
               data={opcoes}
               keyExtractor={opcao => String(opcao.valor)}
               ListEmptyComponent={
@@ -89,7 +91,7 @@ export function Select({
                       {item.rotulo}
                     </Label>
                     {ativa ? (
-                      <Icone nome="Check" tamanho={16} cor={cores.primaria} />
+                      <Icone nome="Check" tamanho={16} cor={cores.primariaClara} />
                     ) : null}
                   </Pressable>
                 );
@@ -111,7 +113,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
     backgroundColor: cores.superficie,
     borderWidth: 1.5,
-    borderColor: cores.borda,
+    borderColor: cores.bordaClara,
     borderRadius: raios.lg,
     paddingHorizontal: espacamentos.md,
   },
@@ -119,11 +121,11 @@ const styles = StyleSheet.create({
   desabilitado: { opacity: 0.5 },
   pressionado: { opacity: 0.75 },
   texto: { flex: 1 },
-  placeholder: { color: cores.textoSecundario, fontWeight: '500' },
+  placeholder: { color: cores.textoSecundario, fontFamily: fontes.corpoMedio },
 
   fundoModal: {
     flex: 1,
-    backgroundColor: 'rgba(15, 15, 15, 0.8)',
+    backgroundColor: veu,
     justifyContent: 'flex-end',
   },
   folha: {

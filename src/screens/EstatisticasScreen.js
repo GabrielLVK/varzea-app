@@ -1,6 +1,5 @@
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useState } from 'react';
-import { Alert } from 'react-native';
 
 import { CabecalhoCampeonato } from '../components/organisms/CabecalhoCampeonato';
 import { LideresEstatisticas } from '../components/organisms/LideresEstatisticas';
@@ -37,9 +36,6 @@ export function EstatisticasScreen({ navigation }) {
       status="Estatísticas Gerais"
       onVoltar={() => voltarAoHub(navigation)}
       onAbrirAdmin={() => navigation.navigate('AdminLogin')}
-      onNotificacoes={() =>
-        Alert.alert('Notificações', 'Nenhum aviso novo no momento.')
-      }
     />
   );
 

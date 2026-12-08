@@ -13,6 +13,7 @@ import { listarDestaques } from '../services/estatistica';
 import { proximaPartida } from '../services/partida';
 import { obterPreferencias } from '../services/preferencias';
 import { obterCampeonatoAtivo } from '../services/campeonato';
+import { semEsticar } from '../constants/lista';
 import { espacamentos } from '../theme';
 import { voltarAoHub } from '../navigation/acoes';
 
@@ -86,12 +87,6 @@ export function InicioScreen({ navigation }) {
       }
       onVoltar={() => voltarAoHub(navigation)}
       onAbrirAdmin={() => navigation.navigate('AdminLogin')}
-      onNotificacoes={() =>
-        Alert.alert(
-          'Notificações',
-          'Os avisos do campeonato chegam aqui quando o organizador publicar uma súmula.',
-        )
-      }
     />
   );
 
@@ -105,6 +100,7 @@ export function InicioScreen({ navigation }) {
         />
       ) : (
         <ScrollView
+          {...semEsticar}
           contentContainerStyle={styles.conteudo}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />

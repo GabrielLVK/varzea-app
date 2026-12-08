@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { cores, espacamentos, raios } from '../../theme';
@@ -11,14 +11,23 @@ import {
   validarSelecao,
   validarTimesDiferentes,
 } from '../../utils/validacao';
-import { mascararData, mascararHora } from '../../utils/formato';
+import { formatarData, mascararData, mascararHora } from '../../utils/formato';
 import { Button } from '../atoms/Button';
+import { IconButton } from '../atoms/IconButton';
+import { Label } from '../atoms/Label';
 import { ErrorMessage } from '../molecules/ErrorMessage';
 import { FormField } from '../molecules/FormField';
 import { MarcadorLocal } from '../molecules/MarcadorLocal';
 import { SelectField } from '../molecules/SelectField';
 
-export function FormPartida({ times, onSubmit, carregando = false, erro = null }) {
+export function FormPartida({
+  times,
+  partida = null,
+  onSubmit,
+  onCancelar,
+  carregando = false,
+  erro = null,
+}) {
   const [mandanteId, setMandanteId] = useState('');
   const [visitanteId, setVisitanteId] = useState('');
   const [data, setData] = useState('');
@@ -29,6 +38,20 @@ export function FormPartida({ times, onSubmit, carregando = false, erro = null }
 
   const horaRef = useRef(null);
   const localRef = useRef(null);
+
+  const editando = Boolean(partida);
+  // partida finalizada ja tem sumula apontando para os jogadores destas equipes
+  const equipesTravadas = partida?.status === 'finalizado';
+
+  useEffect(() => {
+    setMandanteId(partida?.mandanteId ?? '');
+    setVisitanteId(partida?.visitanteId ?? '');
+    setData(partida ? formatarData(partida.data) : '');
+    setHora(partida?.hora ?? '');
+    setLocal(partida?.local ?? '');
+    setCoordenadas(partida?.coordenadas ?? null);
+    setTocados({});
+  }, [partida]);
 
   const erros = {
     mandanteId: validarSelecao(mandanteId, { rotulo: 'o time mandante' }),
@@ -62,6 +85,8 @@ export function FormPartida({ times, onSubmit, carregando = false, erro = null }
       local: local.trim(),
       coordenadas,
     });
+    if (editando) return;
+
     setMandanteId('');
     setVisitanteId('');
     setData('');
@@ -75,7 +100,27 @@ export function FormPartida({ times, onSubmit, carregando = false, erro = null }
 
   return (
     <View style={styles.form}>
+      {editando ? (
+        <View style={styles.topo}>
+          <Label variante="subtitulo">Editar Partida</Label>
+          <IconButton
+            nome="X"
+            rotulo="Fechar formulário"
+            variante="transparente"
+            tamanho={28}
+            aoPressionar={onCancelar}
+          />
+        </View>
+      ) : null}
+
       <ErrorMessage mensagem={erro} />
+
+      {equipesTravadas ? (
+        <Label variante="legenda">
+          Partida finalizada: dá para corrigir data, horário e local, mas trocar de equipe
+          exige despublicar a súmula antes.
+        </Label>
+      ) : null}
 
       <View style={styles.dupla}>
         <SelectField
@@ -84,6 +129,7 @@ export function FormPartida({ times, onSubmit, carregando = false, erro = null }
           opcoes={opcoes}
           aoSelecionar={setMandanteId}
           onBlur={() => tocar('mandanteId')}
+          desabilitado={equipesTravadas}
           placeholder="Selecione"
           mensagemErro={erroVisivel(tocados, erros, 'mandanteId')}
           style={styles.campo}
@@ -95,6 +141,7 @@ export function FormPartida({ times, onSubmit, carregando = false, erro = null }
           opcoes={opcoes}
           aoSelecionar={setVisitanteId}
           onBlur={() => tocar('visitanteId')}
+          desabilitado={equipesTravadas}
           placeholder="Selecione"
           mensagemErro={erroVisivel(tocados, erros, 'visitanteId')}
           style={styles.campo}
@@ -154,8 +201,8 @@ export function FormPartida({ times, onSubmit, carregando = false, erro = null }
       />
 
       <Button
-        title="Salvar Partida"
-        icone="CalendarPlus"
+        title={editando ? 'Salvar Alterações' : 'Salvar Partida'}
+        icone={editando ? 'Save' : 'CalendarPlus'}
         onPress={enviar}
         carregando={carregando}
         desabilitado={carregando}
@@ -178,4 +225,9 @@ const styles = StyleSheet.create({
     gap: espacamentos.sm + espacamentos.xs,
   },
   campo: { flex: 1 },
+  topo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
 });

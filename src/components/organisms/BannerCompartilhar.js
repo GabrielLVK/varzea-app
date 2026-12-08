@@ -25,7 +25,7 @@ export function BannerCompartilhar({ onPress }) {
           </Label>
         </View>
 
-        <Icone nome="Share2" tamanho={20} cor={cores.primaria} />
+        <Icone nome="Share2" tamanho={20} cor={cores.primariaClara} />
       </Pressable>
     </View>
   );
@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
     backgroundColor: cores.destaque,
     borderRadius: raios.xl,
     borderWidth: 1,
-    borderColor: 'rgba(255, 0, 0, 0.3)',
+    borderColor: cores.borda,
     paddingHorizontal: espacamentos.md,
     paddingVertical: espacamentos.md,
   },

@@ -3,7 +3,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Icone } from '../components/atoms/Icone';
 import { SobreScreen } from '../screens/SobreScreen';
 import { TimesScreen } from '../screens/TimesScreen';
-import { cores, tipografia } from '../theme';
+import { cores, fontes, tipografia } from '../theme';
 import { CampeonatoStack } from './CampeonatoStack';
 
 const Tabs = createBottomTabNavigator();
@@ -19,7 +19,7 @@ export function TorcedorTabs() {
     <Tabs.Navigator
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: cores.primaria,
+        tabBarActiveTintColor: cores.primariaClara,
         tabBarInactiveTintColor: cores.textoSecundario,
         tabBarStyle: {
           backgroundColor: cores.superficie,
@@ -27,7 +27,7 @@ export function TorcedorTabs() {
         },
         tabBarLabelStyle: {
           fontSize: tipografia.legenda,
-          fontWeight: '700',
+          fontFamily: fontes.corpoBold,
         },
       }}>
       <Tabs.Screen

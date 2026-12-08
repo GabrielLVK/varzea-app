@@ -7,6 +7,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { semEsticar } from '../../constants/lista';
 import { cores, espacamentos } from '../../theme';
 
 export function CenteredTemplate({ cabecalho, children, rodape }) {
@@ -17,6 +18,7 @@ export function CenteredTemplate({ cabecalho, children, rodape }) {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {cabecalho}
         <ScrollView
+          {...semEsticar}
           contentContainerStyle={styles.conteudo}
           keyboardShouldPersistTaps="handled">
           {children}

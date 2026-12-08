@@ -1,14 +1,39 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { cores, espacamentos, raios, tipografia } from '../../theme';
+import { cores, espacamentos, fontes, raios, tipografia } from '../../theme';
 import { Icone } from './Icone';
 
-const CORES_TEXTO = {
-  primario: cores.sobrePrimaria,
-  secundario: cores.sobreSecundaria,
-  perigo: cores.sobrePrimaria,
-  fantasma: cores.primaria,
+/**
+ * Botao chapado. O toque responde trocando a cor do rosto, nao afundando:
+ * no celular o dedo ja cobre o botao, entao relevo e sombra so sujam a tela.
+ */
+const VARIANTES = {
+  primario: {
+    face: cores.primaria,
+    pressionada: cores.primariaEscura,
+    texto: cores.sobrePrimaria,
+  },
+  secundario: {
+    face: cores.secundaria,
+    pressionada: cores.borda,
+    texto: cores.sobreSecundaria,
+  },
+  // destrutivo pede confirmacao, nao atencao: fica tingido para a acao
+  // principal da tela continuar sendo a unica cheia de cor
+  perigo: {
+    face: cores.perigoFundo,
+    pressionada: cores.perigoFundoForte,
+    texto: cores.perigo,
+  },
+  fantasma: {
+    face: 'transparent',
+    pressionada: cores.secundaria,
+    texto: cores.primariaClara,
+  },
 };
+
+const RAIO_POR_TAMANHO = { md: raios.lg, sm: raios.md, pill: raios.pill };
+const ALTURA_POR_TAMANHO = { md: 48, sm: 40, pill: 38 };
 
 export function Button({
   title,
@@ -22,7 +47,7 @@ export function Button({
   style,
 }) {
   const inativo = desabilitado || carregando;
-  const corTexto = CORES_TEXTO[variante] ?? CORES_TEXTO.primario;
+  const tema = VARIANTES[variante] ?? VARIANTES.primario;
 
   return (
     <Pressable
@@ -32,22 +57,24 @@ export function Button({
       accessibilityLabel={title}
       accessibilityState={{ disabled: inativo, busy: carregando }}
       style={({ pressed }) => [
-        styles.base,
-        styles[tamanho],
-        styles[variante],
-        pressed && !inativo && styles.pressionado,
+        styles.botao,
+        {
+          minHeight: ALTURA_POR_TAMANHO[tamanho],
+          borderRadius: RAIO_POR_TAMANHO[tamanho],
+          backgroundColor: pressed && !inativo ? tema.pressionada : tema.face,
+        },
+        variante === 'secundario' && styles.contornado,
+        variante === 'perigo' && styles.destrutivo,
         inativo && styles.inativo,
         style,
       ]}>
       {carregando ? (
-        <ActivityIndicator color={corTexto} />
+        <ActivityIndicator color={tema.texto} />
       ) : (
         <View style={styles.conteudo}>
-          {icone ? <Icone nome={icone} tamanho={16} cor={corTexto} /> : null}
-          <Text style={[styles.texto, styles[`texto_${tamanho}`], { color: corTexto }]}>
-            {title}
-          </Text>
-          {iconeDireita ? <Icone nome={iconeDireita} tamanho={16} cor={corTexto} /> : null}
+          {icone ? <Icone nome={icone} tamanho={16} cor={tema.texto} /> : null}
+          <Text style={[styles.texto, { color: tema.texto }]}>{title}</Text>
+          {iconeDireita ? <Icone nome={iconeDireita} tamanho={16} cor={tema.texto} /> : null}
         </View>
       )}
     </Pressable>
@@ -55,39 +82,23 @@ export function Button({
 }
 
 const styles = StyleSheet.create({
-  base: {
-    borderRadius: raios.lg,
+  botao: {
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: espacamentos.md,
   },
+  contornado: { borderWidth: 1, borderColor: cores.bordaClara },
+  destrutivo: { borderWidth: 1, borderColor: cores.perigoFundoForte },
+  inativo: { opacity: 0.45 },
+
   conteudo: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: espacamentos.xs,
+    gap: espacamentos.sm,
   },
-
-  md: { minHeight: 48, paddingHorizontal: espacamentos.md },
-  sm: { minHeight: 40, paddingHorizontal: espacamentos.md },
-  pill: {
-    minHeight: 36,
-    paddingHorizontal: espacamentos.md,
-    borderRadius: raios.pill,
+  texto: {
+    fontFamily: fontes.corpoBold,
+    fontSize: tipografia.corpo,
+    letterSpacing: 0.2,
   },
-
-  primario: { backgroundColor: cores.primaria },
-  secundario: { backgroundColor: cores.secundaria },
-  perigo: { backgroundColor: cores.perigo },
-  fantasma: {
-    backgroundColor: 'transparent',
-    borderWidth: 1.5,
-    borderColor: cores.primaria,
-  },
-
-  pressionado: { opacity: 0.8 },
-  inativo: { opacity: 0.5 },
-
-  texto: { fontWeight: '700' },
-  texto_md: { fontSize: tipografia.corpo },
-  texto_sm: { fontSize: tipografia.corpo },
-  texto_pill: { fontSize: tipografia.corpo },
 });

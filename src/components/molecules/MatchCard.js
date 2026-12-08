@@ -10,6 +10,9 @@ import { Label } from '../atoms/Label';
 import { InfoChip } from './InfoChip';
 import { TeamLine } from './TeamLine';
 
+/** diametro do entalhe da picote; metade dele fica para fora de cada lado */
+const ENTALHE = 14;
+
 export const MatchCard = memo(function MatchCard({ partida, mandante, visitante, onAbrir }) {
   const finalizada = partida.status === STATUS_PARTIDA.finalizado;
   const mandanteVenceu =
@@ -18,40 +21,44 @@ export const MatchCard = memo(function MatchCard({ partida, mandante, visitante,
     finalizada && (partida.placarVisitante ?? 0) > (partida.placarMandante ?? 0);
 
   return (
-    <View style={styles.card}>
-      <View style={styles.topo}>
-        <Label variante="rotulo">{formatarData(partida.data)}</Label>
-        <Badge
-          texto={finalizada ? 'Finalizado' : 'Agendado'}
-          variante={finalizada ? 'neutro' : 'destaque'}
-        />
+    <View style={styles.ticket}>
+      <View style={styles.corpo}>
+        <View style={styles.topo}>
+          <Label variante="rotulo">{formatarData(partida.data)}</Label>
+          <Badge
+            texto={finalizada ? 'Finalizado' : 'Agendado'}
+            variante={finalizada ? 'neutro' : 'destaque'}
+          />
+        </View>
+
+        <View style={styles.times}>
+          <TeamLine time={mandante} placar={partida.placarMandante} vencedor={mandanteVenceu} />
+          <TeamLine time={visitante} placar={partida.placarVisitante} vencedor={visitanteVenceu} />
+        </View>
+
+        {finalizada ? (
+          <Button
+            title="Ver Súmula"
+            variante="secundario"
+            tamanho="sm"
+            iconeDireita="ChevronRight"
+            onPress={() => onAbrir?.(partida)}
+            style={styles.botao}
+          />
+        ) : null}
       </View>
 
-      <View style={styles.times}>
-        <TeamLine
-          time={mandante}
-          placar={partida.placarMandante}
-          vencedor={mandanteVenceu}
-        />
-        <TeamLine
-          time={visitante}
-          placar={partida.placarVisitante}
-          vencedor={visitanteVenceu}
-        />
+      {/* a partida e um ingresso: o picote separa o jogo do canhoto de detalhes */}
+      <View style={styles.picote}>
+        <View style={[styles.entalhe, styles.entalheEsquerdo]} />
+        <View style={styles.pontilhado} />
+        <View style={[styles.entalhe, styles.entalheDireito]} />
       </View>
 
-      {finalizada ? (
-        <Button
-          title="Ver Súmula"
-          variante="secundario"
-          tamanho="sm"
-          iconeDireita="ChevronRight"
-          onPress={() => onAbrir?.(partida)}
-          style={styles.botao}
-        />
-      ) : null}
-
-      <View style={styles.infos}>
+      <View style={styles.canhoto}>
+        {partida.rodada ? (
+          <InfoChip icone="CalendarRange" texto={`Rodada ${partida.rodada}`} />
+        ) : null}
         <InfoChip icone="Clock" texto={partida.hora} />
         <InfoChip icone="MapPin" texto={partida.local} />
       </View>
@@ -60,13 +67,31 @@ export const MatchCard = memo(function MatchCard({ partida, mandante, visitante,
 });
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: cores.superficie,
-    borderRadius: raios.xl,
+  ticket: {
+    backgroundColor: cores.superficieAlta,
+    borderRadius: raios.lg,
     borderWidth: 1,
     borderColor: cores.borda,
-    padding: espacamentos.md,
   },
+  corpo: { padding: espacamentos.md },
+
+  picote: { height: ENTALHE, justifyContent: 'center' },
+  entalhe: {
+    position: 'absolute',
+    width: ENTALHE,
+    height: ENTALHE,
+    borderRadius: raios.pill,
+    backgroundColor: cores.fundo,
+  },
+  entalheEsquerdo: { left: -ENTALHE / 2 },
+  entalheDireito: { right: -ENTALHE / 2 },
+  pontilhado: {
+    marginHorizontal: espacamentos.md,
+    borderTopWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: cores.bordaClara,
+  },
+
   topo: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -77,10 +102,13 @@ const styles = StyleSheet.create({
     marginTop: espacamentos.sm + espacamentos.xs,
     gap: espacamentos.sm + espacamentos.xxs,
   },
-  infos: {
-    flexDirection: 'row',
-    gap: espacamentos.sm + espacamentos.xs,
-    marginTop: espacamentos.md,
-  },
   botao: { marginTop: espacamentos.md },
+  canhoto: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: espacamentos.md,
+    paddingHorizontal: espacamentos.md,
+    paddingTop: espacamentos.sm,
+    paddingBottom: espacamentos.md,
+  },
 });

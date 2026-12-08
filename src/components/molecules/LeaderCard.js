@@ -8,8 +8,8 @@ export function LeaderCard({ icone, rotulo, children, style }) {
   return (
     <View style={[styles.cartao, style]}>
       <View style={styles.faixa}>
-        <Icone nome={icone} tamanho={16} cor={cores.primaria} />
-        <Label variante="rotulo" cor={cores.primaria}>
+        <Icone nome={icone} tamanho={16} cor={cores.primariaClara} />
+        <Label variante="rotulo" cor={cores.primariaClara}>
           {rotulo}
         </Label>
       </View>

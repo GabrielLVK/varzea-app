@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { cores, espacamentos, raios } from '../../theme';
+import { cores, espacamentos, fontes, raios } from '../../theme';
 import { Label } from '../atoms/Label';
 
 function Selo({ cor, fundo, valor, descricao }) {
@@ -50,5 +50,5 @@ const styles = StyleSheet.create({
     paddingVertical: espacamentos.xs,
   },
   cartao: { width: 10, height: 14, borderRadius: 2 },
-  valor: { fontWeight: '700' },
+  valor: { fontFamily: fontes.corpoBold },
 });

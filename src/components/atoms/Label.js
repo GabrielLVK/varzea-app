@@ -14,39 +14,44 @@ const styles = StyleSheet.create({
   display: {
     fontFamily: fontes.display,
     fontSize: tipografia.display,
+    letterSpacing: -0.5,
     color: cores.texto,
   },
   titulo: {
     fontFamily: fontes.display,
     fontSize: tipografia.titulo,
+    letterSpacing: -0.3,
     color: cores.texto,
   },
   subtitulo: {
+    fontFamily: fontes.displayBold,
     fontSize: tipografia.subtitulo,
-    fontWeight: '700',
+    letterSpacing: -0.1,
     color: cores.texto,
   },
   corpo: {
+    fontFamily: fontes.corpoSemi,
     fontSize: tipografia.corpo,
-    fontWeight: '600',
     color: cores.texto,
   },
   legenda: {
+    fontFamily: fontes.corpo,
     fontSize: tipografia.legenda,
     color: cores.textoSecundario,
   },
   rotulo: {
+    fontFamily: fontes.corpoBold,
     fontSize: tipografia.rotulo,
-    fontWeight: '700',
     textTransform: 'uppercase',
-    letterSpacing: 0.8,
+    letterSpacing: 1,
     color: cores.textoSecundario,
   },
   micro: {
+    fontFamily: fontes.corpoSemi,
     fontSize: tipografia.micro,
-    fontWeight: '700',
     color: cores.textoSecundario,
   },
+  /** placar e pontuacao: tabular para a coluna nao dancar a cada gol */
   numero: {
     fontFamily: fontes.display,
     fontSize: tipografia.subtitulo,

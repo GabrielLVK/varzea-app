@@ -1,14 +1,15 @@
 import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { cores, espacamentos, raios } from '../../theme';
+import { cores, espacamentos } from '../../theme';
 import { pluralizar } from '../../utils/formato';
 import { Badge } from '../atoms/Badge';
 import { Escudo } from '../atoms/Escudo';
 import { Icone } from '../atoms/Icone';
 import { Label } from '../atoms/Label';
 
-export const TeamRow = memo(function TeamRow({ time }) {
+/** Cabecalho do cartao de equipe: resume o time e abre o elenco. */
+export const TeamRow = memo(function TeamRow({ time, aberto = false }) {
   return (
     <View style={styles.linha}>
       <Escudo escudo={time.escudo} nome={time.nome} tamanho="g" />
@@ -21,13 +22,17 @@ export const TeamRow = memo(function TeamRow({ time }) {
           {time.colocacao ? <Badge texto={time.colocacao} variante="primario" /> : null}
         </View>
 
-        <View style={styles.elenco}>
-          <Icone nome="Users" tamanho={12} cor={cores.textoSecundario} />
-          <Label variante="legenda">
-            {pluralizar(time.totalJogadores, 'Jogador Cadastrado', 'Jogadores Cadastrados')}
-          </Label>
-        </View>
+        <Label variante="legenda" numberOfLines={1}>
+          {time.tecnico ? `${time.tecnico} · ` : ''}
+          {pluralizar(time.totalJogadores, 'jogador', 'jogadores')}
+        </Label>
       </View>
+
+      <Icone
+        nome={aberto ? 'ChevronUp' : 'ChevronDown'}
+        tamanho={20}
+        cor={cores.textoSecundario}
+      />
     </View>
   );
 });
@@ -37,10 +42,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: espacamentos.sm + espacamentos.xs,
-    backgroundColor: cores.superficie,
-    borderRadius: raios.xl,
-    borderWidth: 1,
-    borderColor: cores.borda,
     padding: espacamentos.sm + espacamentos.xs,
   },
   textos: { flex: 1, gap: espacamentos.xxs },
@@ -50,9 +51,4 @@ const styles = StyleSheet.create({
     gap: espacamentos.sm,
   },
   nome: { flexShrink: 1 },
-  elenco: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espacamentos.xs,
-  },
 });

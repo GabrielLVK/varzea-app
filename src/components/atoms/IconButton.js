@@ -8,11 +8,6 @@ const VARIANTES = {
   primario: { fundo: cores.primaria, cor: cores.sobrePrimaria, borda: cores.primaria },
   secundario: { fundo: cores.secundaria, cor: cores.sobreSecundaria, borda: cores.borda },
   perigo: { fundo: cores.perigoFundo, cor: cores.perigo, borda: cores.borda },
-  sobrePrimaria: {
-    fundo: 'rgba(255, 255, 255, 0.18)',
-    cor: cores.sobrePrimaria,
-    borda: 'rgba(255, 255, 255, 0.24)',
-  },
   transparente: { fundo: 'transparent', cor: cores.textoSecundario, borda: 'transparent' },
 };
 

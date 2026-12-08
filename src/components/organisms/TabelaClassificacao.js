@@ -2,8 +2,8 @@ import { useCallback } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
 import { COLUNAS_TABELA, LEGENDA_TABELA } from '../../constants/campeonato';
-import { extrairChave, listaVirtualizada } from '../../constants/lista';
-import { cores, espacamentos, raios } from '../../theme';
+import { extrairChave, listaVirtualizada, semEsticar } from '../../constants/lista';
+import { cores, espacamentos, fio, raios } from '../../theme';
 import { Label } from '../atoms/Label';
 import { EstadoCarga } from '../molecules/EstadoCarga';
 import { ListaVazia } from '../molecules/ListaVazia';
@@ -62,16 +62,8 @@ export function TabelaClassificacao({
       contentContainerStyle={styles.lista}
       ListHeaderComponent={
         <View>
-          <View style={styles.titulo}>
-            <Label variante="subtitulo">Classificação</Label>
-            <View style={styles.legendaVaga}>
-              <View style={styles.bolinha} />
-              <Label variante="micro">Classificado</Label>
-            </View>
-          </View>
-          <View style={styles.cartaoTopo}>
-            <CabecalhoColunas />
-          </View>
+          <Label variante="subtitulo">Classificação</Label>
+          <CabecalhoColunas />
         </View>
       }
       ListEmptyComponent={
@@ -79,12 +71,19 @@ export function TabelaClassificacao({
       }
       ListFooterComponent={
         semDados ? null : (
-          <Label variante="micro" style={styles.legenda}>
-            {LEGENDA_TABELA}
-          </Label>
+          <View style={styles.rodape}>
+            <View style={styles.legendaVaga}>
+              <View style={styles.disco} />
+              <Label variante="legenda">Disco verde = vaga na próxima fase</Label>
+            </View>
+            <Label variante="micro" style={styles.legenda}>
+              {LEGENDA_TABELA}
+            </Label>
+          </View>
         )
       }
       {...listaVirtualizada}
+      {...semEsticar}
     />
   );
 }
@@ -95,47 +94,31 @@ const styles = StyleSheet.create({
     paddingTop: espacamentos.tela,
     paddingBottom: espacamentos.xl,
   },
-  titulo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: espacamentos.sm + espacamentos.xs,
-  },
-  legendaVaga: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espacamentos.xs,
-  },
-  bolinha: {
-    width: 10,
-    height: 10,
-    borderRadius: raios.pill,
-    backgroundColor: cores.primaria,
-  },
-  cartaoTopo: {
-    backgroundColor: cores.superficie,
-    borderTopLeftRadius: raios.xl,
-    borderTopRightRadius: raios.xl,
-    borderWidth: 1,
-    borderBottomWidth: 0,
-    borderColor: cores.borda,
-    overflow: 'hidden',
-  },
   colunas: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: espacamentos.sm + espacamentos.xs,
-    paddingHorizontal: espacamentos.md,
-    paddingVertical: espacamentos.sm + espacamentos.xs,
-    borderBottomWidth: 1,
-    borderBottomColor: cores.borda,
+    marginTop: espacamentos.md,
+    paddingBottom: espacamentos.sm,
+    // o fio forte fecha o cabecalho; os de baixo, finos, so separam os times
+    borderBottomWidth: 1.5,
+    borderBottomColor: fio.forte,
   },
-  posicao: { width: 20, textAlign: 'center' },
+  posicao: { width: 26, textAlign: 'center' },
   timeColuna: { flex: 1 },
   celula: { width: 24, textAlign: 'center' },
-  legenda: {
-    marginTop: espacamentos.sm + espacamentos.xs,
-    paddingHorizontal: espacamentos.xs,
-    lineHeight: 16,
+
+  rodape: { marginTop: espacamentos.md },
+  legendaVaga: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espacamentos.sm,
   },
+  disco: {
+    width: 16,
+    height: 16,
+    borderRadius: raios.pill,
+    backgroundColor: cores.primaria,
+  },
+  legenda: { marginTop: espacamentos.sm, lineHeight: 16 },
 });

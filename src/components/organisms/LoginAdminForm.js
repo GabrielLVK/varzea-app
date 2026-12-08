@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { cores, espacamentos, raios } from '../../theme';
+import { cores, espacamentos, fontes, raios } from '../../theme';
 import {
   erroVisivel,
   primeiroErro,
@@ -106,6 +106,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: espacamentos.md,
     paddingVertical: espacamentos.sm + espacamentos.xs,
   },
-  avisoTexto: { flex: 1, fontWeight: '500' },
+  avisoTexto: { flex: 1, fontFamily: fontes.corpoMedio },
   botao: { marginTop: espacamentos.xs },
 });

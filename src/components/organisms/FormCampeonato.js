@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { cores, espacamentos, raios } from '../../theme';
@@ -11,6 +11,7 @@ import { FormField } from '../molecules/FormField';
 import { SeletorImagem } from '../molecules/SeletorImagem';
 
 export function FormCampeonato({
+  campeonato = null,
   onSubmit,
   onCancelar,
   carregando = false,
@@ -19,6 +20,14 @@ export function FormCampeonato({
   const [nome, setNome] = useState('');
   const [logo, setLogo] = useState(null);
   const [tocado, setTocado] = useState(false);
+
+  const editando = Boolean(campeonato);
+
+  useEffect(() => {
+    setNome(campeonato?.nome ?? '');
+    setLogo(campeonato?.logo ?? null);
+    setTocado(false);
+  }, [campeonato]);
 
   const erros = { nome: validarNome(nome, { rotulo: 'nome do campeonato' }) };
 
@@ -31,7 +40,9 @@ export function FormCampeonato({
   return (
     <View style={styles.form}>
       <View style={styles.topo}>
-        <Label variante="subtitulo">Novo Campeonato</Label>
+        <Label variante="subtitulo">
+          {editando ? 'Editar Campeonato' : 'Novo Campeonato'}
+        </Label>
         <IconButton
           nome="X"
           rotulo="Fechar formulário"
@@ -63,7 +74,7 @@ export function FormCampeonato({
       />
 
       <Button
-        title="Criar Campeonato"
+        title={editando ? 'Salvar Alterações' : 'Criar Campeonato'}
         onPress={enviar}
         carregando={carregando}
         desabilitado={carregando}

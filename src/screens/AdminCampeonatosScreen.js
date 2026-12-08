@@ -1,17 +1,20 @@
 import { useFocusEffect } from '@react-navigation/native';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 
 import { Escudo } from '../components/atoms/Escudo';
 import { Icone } from '../components/atoms/Icone';
 import { Label } from '../components/atoms/Label';
 import { Button } from '../components/atoms/Button';
+import { IconButton } from '../components/atoms/IconButton';
 import { EstadoCarga } from '../components/molecules/EstadoCarga';
 import { FormCampeonato } from '../components/organisms/FormCampeonato';
 import { ScreenTemplate } from '../components/templates/ScreenTemplate';
 import {
   ativarCampeonato,
+  atualizarCampeonato,
   criarCampeonato,
   listarCampeonatos,
 } from '../services/campeonato';
@@ -26,8 +29,10 @@ export function AdminCampeonatosScreen({ navigation }) {
   const [salvando, setSalvando] = useState(false);
   const [saindo, setSaindo] = useState(false);
   const [formAberto, setFormAberto] = useState(false);
+  const [editando, setEditando] = useState(null);
   const [erroLista, setErroLista] = useState(null);
   const [erroForm, setErroForm] = useState(null);
+  const listaRef = useRef(null);
 
   const carregar = useCallback(async () => {
     setCarregando(true);
@@ -47,18 +52,29 @@ export function AdminCampeonatosScreen({ navigation }) {
     }, [carregar]),
   );
 
-  async function handleCriar(dados) {
+  async function handleSalvar(dados) {
     setSalvando(true);
     setErroForm(null);
     try {
-      await criarCampeonato(dados);
-      setFormAberto(false);
+      if (editando) {
+        await atualizarCampeonato(editando.id, dados);
+        setEditando(null);
+      } else {
+        await criarCampeonato(dados);
+        setFormAberto(false);
+      }
       await carregar();
     } catch (e) {
       setErroForm(e.message);
     } finally {
       setSalvando(false);
     }
+  }
+
+  function fecharForm() {
+    setFormAberto(false);
+    setEditando(null);
+    setErroForm(null);
   }
 
   async function administrar(campeonato) {
@@ -82,14 +98,20 @@ export function AdminCampeonatosScreen({ navigation }) {
     }
   }
 
+  const faixa = (
+    <View style={styles.faixa}>
+      <StatusBar style="light" />
+      <Label variante="titulo" cor={cores.sobreFaixa}>
+        Área do ADM
+      </Label>
+      <Label variante="legenda" cor={cores.sobreFaixaSuave}>
+        Selecione um campeonato para abrir o painel ou crie um novo.
+      </Label>
+    </View>
+  );
+
   const cabecalho = (
     <View style={styles.cabecalho}>
-      <View style={styles.titulos}>
-        <Label variante="titulo">Área do ADM</Label>
-        <Label variante="legenda">
-          Selecione um campeonato para abrir o painel ou crie um novo.
-        </Label>
-      </View>
       <View style={styles.acoesTopo}>
         <Button
           title="Voltar"
@@ -99,31 +121,39 @@ export function AdminCampeonatosScreen({ navigation }) {
           onPress={() => navigation.goBack()}
         />
         <Button
-          title={formAberto ? 'Cancelar' : 'Novo Campeonato'}
-          icone={formAberto ? 'X' : 'Plus'}
+          title={formAberto || editando ? 'Cancelar' : 'Novo Campeonato'}
+          icone={formAberto || editando ? 'X' : 'Plus'}
           tamanho="sm"
-          variante={formAberto ? 'secundario' : 'primario'}
+          variante={formAberto || editando ? 'secundario' : 'primario'}
           desabilitado={salvando || saindo}
           onPress={() => {
+            if (formAberto || editando) {
+              fecharForm();
+              return;
+            }
             setErroForm(null);
-            setFormAberto(atual => !atual);
+            setFormAberto(true);
           }}
         />
       </View>
-      <Button
-        title="Sair / Logout ADM"
-        icone="LogOut"
-        variante="perigo"
-        onPress={handleSair}
-        carregando={saindo}
-        desabilitado={saindo}
-      />
+      <View style={styles.acaoSair}>
+        <Button
+          title="Sair / Logout ADM"
+          icone="LogOut"
+          tamanho="sm"
+          variante="perigo"
+          onPress={handleSair}
+          carregando={saindo}
+          desabilitado={saindo}
+        />
+      </View>
     </View>
   );
 
   if (carregando || erroLista) {
     return (
       <SafeAreaView edges={['top']} style={styles.safe}>
+      {faixa}
         <ScreenTemplate>
           {cabecalho}
           <EstadoCarga
@@ -138,16 +168,15 @@ export function AdminCampeonatosScreen({ navigation }) {
 
   return (
     <SafeAreaView edges={['top']} style={styles.safe}>
-      <ScreenTemplate>
+    {faixa}
+      <ScreenTemplate scrollRef={listaRef}>
         {cabecalho}
 
-        {formAberto ? (
+        {formAberto || editando ? (
           <FormCampeonato
-            onSubmit={handleCriar}
-            onCancelar={() => {
-              setFormAberto(false);
-              setErroForm(null);
-            }}
+            campeonato={editando}
+            onSubmit={handleSalvar}
+            onCancelar={fecharForm}
             carregando={salvando}
             erro={erroForm}
           />
@@ -176,6 +205,20 @@ export function AdminCampeonatosScreen({ navigation }) {
                   {pluralizar(campeonato.quantidadeJogos, 'jogo', 'jogos')}
                 </Label>
               </View>
+              <IconButton
+                nome="Pencil"
+                rotulo={`Editar ${campeonato.nome}`}
+                variante="transparente"
+                tamanho={32}
+                aoPressionar={() => {
+                  setFormAberto(false);
+                  setErroForm(null);
+                  setEditando(campeonato);
+                  // o formulario fica acima da lista: sem subir, o toque no lapis
+                  // nao mostra nada e parece que o botao nao funcionou
+                  listaRef.current?.scrollTo({ y: 0, animated: true });
+                }}
+              />
               <View style={styles.acao}>
                 <Label variante="micro" cor={cores.sobrePrimaria}>
                   Administrar
@@ -191,14 +234,23 @@ export function AdminCampeonatosScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: cores.fundo },
+  // verde ate o topo: o inset da status bar faz parte da faixa
+  safe: { flex: 1, backgroundColor: cores.faixa },
+  faixa: {
+    gap: espacamentos.xs,
+    backgroundColor: cores.faixa,
+    paddingHorizontal: espacamentos.tela,
+    paddingTop: espacamentos.md,
+    paddingBottom: espacamentos.lg,
+  },
   cabecalho: { gap: espacamentos.md },
-  titulos: { gap: espacamentos.xs },
   acoesTopo: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     gap: espacamentos.sm,
   },
+  // sair e acao rara: em largura total competia com o botao principal da tela
+  acaoSair: { alignItems: 'flex-start' },
   lista: { marginTop: espacamentos.lg, gap: espacamentos.sm },
   card: {
     minHeight: 82,

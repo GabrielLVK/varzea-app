@@ -1,6 +1,5 @@
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useState } from 'react';
-import { Alert } from 'react-native';
 
 import { CabecalhoCampeonato } from '../components/organisms/CabecalhoCampeonato';
 import { DiretorioTimes } from '../components/organisms/DiretorioTimes';
@@ -55,9 +54,6 @@ export function TimesScreen({ navigation }) {
       status="Fase de Grupos · Grupo A"
       onVoltar={() => voltarAoHub(navigation)}
       onAbrirAdmin={() => navigation.navigate('AdminLogin')}
-      onNotificacoes={() =>
-        Alert.alert('Notificações', 'Nenhum aviso novo no momento.')
-      }
     />
   );
 

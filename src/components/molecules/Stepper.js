@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { cores, espacamentos, raios } from '../../theme';
+import { cores, espacamentos, fontes, raios } from '../../theme';
 import { IconButton } from '../atoms/IconButton';
 import { Label } from '../atoms/Label';
 
@@ -43,5 +43,5 @@ const styles = StyleSheet.create({
     borderColor: cores.borda,
     padding: espacamentos.xs,
   },
-  valor: { minWidth: 56, textAlign: 'center', fontWeight: '700' },
+  valor: { minWidth: 56, textAlign: 'center', fontFamily: fontes.corpoBold },
 });

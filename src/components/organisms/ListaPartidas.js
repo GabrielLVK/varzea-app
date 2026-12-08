@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { FILTROS_PARTIDA } from '../../constants/campeonato';
-import { extrairChave, listaVirtualizada } from '../../constants/lista';
+import { extrairChave, listaVirtualizada, semEsticar } from '../../constants/lista';
 import { cores, espacamentos, raios } from '../../theme';
 import { Icone } from '../atoms/Icone';
 import { Label } from '../atoms/Label';
@@ -101,6 +101,7 @@ export function ListaPartidas({
         />
       }
       {...listaVirtualizada}
+      {...semEsticar}
     />
   );
 }

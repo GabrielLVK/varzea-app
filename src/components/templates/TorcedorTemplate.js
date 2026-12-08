@@ -14,7 +14,8 @@ export function TorcedorTemplate({ cabecalho, chips, children }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: cores.fundo },
-  chips: { paddingTop: espacamentos.tela },
-  corpo: { flex: 1 },
+  // verde ate o topo: o inset da status bar faz parte da faixa
+  safe: { flex: 1, backgroundColor: cores.faixa },
+  chips: { paddingTop: espacamentos.tela, backgroundColor: cores.fundo },
+  corpo: { flex: 1, backgroundColor: cores.fundo },
 });

@@ -1,10 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
-import { extrairChave, listaVirtualizada } from '../../constants/lista';
+import { extrairChave, listaVirtualizada, semEsticar } from '../../constants/lista';
 import { cores, espacamentos, raios } from '../../theme';
-import { Escudo } from '../atoms/Escudo';
-import { Icone } from '../atoms/Icone';
 import { Label } from '../atoms/Label';
 import { EstadoCarga } from '../molecules/EstadoCarga';
 import { ListaVazia } from '../molecules/ListaVazia';
@@ -55,50 +53,34 @@ export function DiretorioTimes({
       const aberto = expandido === item.id;
 
       return (
-        <View style={styles.bloco}>
+        <View style={styles.cartao}>
           <Pressable
             onPress={() => alternar(item.id)}
             accessibilityRole="button"
             accessibilityState={{ expanded: aberto }}
-            accessibilityLabel={`Elenco do ${item.nome}`}>
-            <TeamRow time={item} />
+            accessibilityLabel={`Elenco do ${item.nome}`}
+            style={({ pressed }) => pressed && styles.pressionado}>
+            <TeamRow time={item} aberto={aberto} />
           </Pressable>
 
-          <Pressable
-            onPress={() => alternar(item.id)}
-            accessibilityRole="button"
-            accessibilityState={{ expanded: aberto }}
-            style={({ pressed }) => [styles.barraElenco, pressed && styles.pressionado]}>
-            <Escudo escudo={item.escudo} nome={item.nome} tamanho="p" />
-            <View style={styles.textosElenco}>
-              <Label variante="corpo">Elenco · {item.nome}</Label>
-              <Label variante="legenda">Técnico: {item.tecnico}</Label>
-            </View>
-            <Icone
-              nome={aberto ? 'ChevronUp' : 'ChevronDown'}
-              tamanho={20}
-              cor={cores.textoSecundario}
-            />
-          </Pressable>
-
-          {aberto ? (
-            <View style={styles.elenco}>
-              {elenco.length === 0 ? (
-                <ListaVazia
-                  mensagem="Nenhum jogador cadastrado nesta equipe."
-                  emCartao={false}
-                />
-              ) : (
-                elenco.map(jogador => (
-                  <SquadRow
-                    key={jogador.id}
-                    jogador={jogador}
-                    destaque={destaqueDoJogador(jogador)}
-                  />
-                ))
-              )}
+          {aberto && elenco.length === 0 ? (
+            <View style={styles.vazio}>
+              <ListaVazia
+                mensagem="Nenhum jogador cadastrado nesta equipe."
+                emCartao={false}
+              />
             </View>
           ) : null}
+
+          {aberto
+            ? elenco.map(jogador => (
+                <SquadRow
+                  key={jogador.id}
+                  jogador={jogador}
+                  destaque={destaqueDoJogador(jogador)}
+                />
+              ))
+            : null}
         </View>
       );
     },
@@ -148,6 +130,7 @@ export function DiretorioTimes({
         />
       }
       {...listaVirtualizada}
+      {...semEsticar}
     />
   );
 }
@@ -162,25 +145,14 @@ const styles = StyleSheet.create({
     gap: espacamentos.sm + espacamentos.xs,
     marginBottom: espacamentos.md,
   },
-  bloco: { gap: espacamentos.sm },
-  barraElenco: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espacamentos.sm + espacamentos.xs,
+  cartao: {
     backgroundColor: cores.superficie,
-    borderRadius: raios.lg,
-    borderWidth: 1,
-    borderColor: cores.borda,
-    padding: espacamentos.sm + espacamentos.xs,
-  },
-  textosElenco: { flex: 1 },
-  pressionado: { opacity: 0.8 },
-  elenco: {
-    backgroundColor: cores.superficie,
-    borderRadius: raios.lg,
+    borderRadius: raios.xl,
     borderWidth: 1,
     borderColor: cores.borda,
     overflow: 'hidden',
   },
+  pressionado: { opacity: 0.8 },
+  vazio: { borderTopWidth: 1, borderTopColor: cores.borda },
   separador: { height: espacamentos.md },
 });

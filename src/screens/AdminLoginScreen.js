@@ -75,7 +75,7 @@ export function AdminLoginScreen({ navigation }) {
               <Label variante="titulo" cor={cores.sobrePrimaria}>
                 Acesso do Organizador
               </Label>
-              <Label variante="legenda" cor="rgba(255, 255, 255, 0.72)">
+              <Label variante="legenda" cor={cores.sobreFaixaSuave}>
                 VárzeaApp
               </Label>
             </View>
@@ -105,11 +105,9 @@ const styles = StyleSheet.create({
   splashTexto: { marginTop: espacamentos.md },
 
   cabecalho: {
-    backgroundColor: cores.primaria,
+    backgroundColor: cores.faixa,
     paddingHorizontal: espacamentos.tela,
     paddingBottom: espacamentos.lg,
-    borderBottomLeftRadius: raios.xl,
-    borderBottomRightRadius: raios.xl,
   },
   identidade: {
     flexDirection: 'row',
@@ -123,9 +121,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: raios.lg,
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    backgroundColor: cores.sobreFaixaTenue,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.24)',
+    borderColor: cores.sobreFaixaContorno,
   },
   escudo: { width: 40, height: 40 },
   textos: { flex: 1 },

@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { Animated, Easing, Image, Pressable, StyleSheet, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 
 import { fonteImagem, imagens } from '../../constants/imagens';
 import { obterCampeonatoAtivo } from '../../services/campeonato';
-import { cores, espacamentos, raios } from '../../theme';
-import { IconButton } from '../atoms/IconButton';
+import { cores, espacamentos, fontes, raios } from '../../theme';
 import { Icone } from '../atoms/Icone';
 import { Label } from '../atoms/Label';
 
@@ -50,7 +50,6 @@ export function CabecalhoCampeonato({
   status,
   onAbrirAdmin,
   onVoltar,
-  onNotificacoes,
   acaoDireita,
 }) {
   const [campeonato, setCampeonato] = useState(null);
@@ -78,75 +77,69 @@ export function CabecalhoCampeonato({
 
   return (
     <View style={styles.cabecalho}>
-      <View style={styles.linhaTopo}>
-        <View style={styles.identidade}>
-          <View style={styles.moldura}>
-            <Image
-              source={logo}
-              accessibilityLabel={`Logo de ${tituloExibido}`}
-              resizeMode="contain"
-              style={styles.escudo}
-            />
-          </View>
+      {/* o resto do app e branco e usa icone escuro; sobre a faixa some */}
+      <StatusBar style="light" />
 
-          <View style={styles.textos}>
-            <Label variante="titulo" cor={cores.sobrePrimaria}>
-              {tituloExibido}
-            </Label>
-            <Label variante="legenda" cor="rgba(255, 255, 255, 0.72)">
-              {subtitulo}
-            </Label>
-          </View>
+      <View style={styles.identidade}>
+        {/* o logo e de quem organiza o campeonato e pode ter qualquer cor:
+            a placa branca da a ele o mesmo fundo neutro do resto do app */}
+        <View style={styles.placa}>
+          <Image
+            source={logo}
+            accessibilityLabel={`Logo de ${tituloExibido}`}
+            resizeMode="contain"
+            style={styles.escudo}
+          />
         </View>
 
+        <View style={styles.textos}>
+          <Label variante="titulo" cor={cores.sobreFaixa} numberOfLines={2}>
+            {tituloExibido}
+          </Label>
+          <Label variante="legenda" cor={cores.sobreFaixaSuave}>
+            {subtitulo}
+          </Label>
+        </View>
       </View>
 
-      <View style={styles.linhaAcoes}>
-        <View style={styles.acoes}>
-          {acaoDireita}
+      <View style={styles.acoes}>
+        {acaoDireita}
 
-          {onVoltar ? (
-            <Pressable
-              onPress={onVoltar}
-              accessibilityRole="button"
-              accessibilityLabel="Voltar para a lista de campeonatos"
-              style={({ pressed }) => [styles.botaoAdmin, pressed && styles.pressionado]}>
-              <Icone nome="ArrowLeft" tamanho={16} cor={cores.sobrePrimaria} />
-              <Label variante="legenda" cor={cores.sobrePrimaria} style={styles.textoAdmin}>
-                Campeonatos
-              </Label>
-            </Pressable>
-          ) : null}
+        {onVoltar ? (
+          <Pressable
+            onPress={onVoltar}
+            accessibilityRole="button"
+            accessibilityLabel="Voltar para a lista de campeonatos"
+            style={({ pressed }) => [styles.pilula, pressed && styles.pressionado]}>
+            <Icone nome="ArrowLeft" tamanho={15} cor={cores.sobreFaixa} />
+            <Label variante="legenda" cor={cores.sobreFaixa} style={styles.textoPilula}>
+              Campeonatos
+            </Label>
+          </Pressable>
+        ) : null}
 
-          {onAbrirAdmin ? (
-            <Pressable
-              onPress={onAbrirAdmin}
-              accessibilityRole="button"
-              accessibilityLabel="Área do organizador"
-              style={({ pressed }) => [styles.botaoAdmin, pressed && styles.pressionado]}>
-              <Icone nome="KeyRound" tamanho={16} cor={cores.sobrePrimaria} />
-              <Label variante="legenda" cor={cores.sobrePrimaria} style={styles.textoAdmin}>
-                Área do ADM
-              </Label>
-            </Pressable>
-          ) : null}
-
-          {onNotificacoes ? (
-            <IconButton
-              nome="Bell"
-              rotulo="Notificações"
-              variante="sobrePrimaria"
-              tamanho={40}
-              aoPressionar={onNotificacoes}
-            />
-          ) : null}
-        </View>
+        {onAbrirAdmin ? (
+          <Pressable
+            onPress={onAbrirAdmin}
+            accessibilityRole="button"
+            accessibilityLabel="Área do organizador"
+            style={({ pressed }) => [
+              styles.pilula,
+              styles.pilulaSolida,
+              pressed && styles.pressionado,
+            ]}>
+            <Icone nome="KeyRound" tamanho={15} cor={cores.primaria} />
+            <Label variante="legenda" cor={cores.primaria} style={styles.textoPilula}>
+              Área do ADM
+            </Label>
+          </Pressable>
+        ) : null}
       </View>
 
       {status ? (
         <View style={styles.status}>
           <PontoPulsante />
-          <Label variante="legenda" cor={cores.sobrePrimaria} style={styles.textoStatus}>
+          <Label variante="legenda" cor={cores.sobreFaixa} style={styles.textoStatus}>
             {status}
           </Label>
         </View>
@@ -157,59 +150,51 @@ export function CabecalhoCampeonato({
 
 const styles = StyleSheet.create({
   cabecalho: {
-    backgroundColor: cores.primaria,
+    backgroundColor: cores.faixa,
     paddingHorizontal: espacamentos.tela,
     paddingTop: espacamentos.md,
     paddingBottom: espacamentos.lg,
-    borderBottomLeftRadius: raios.xl,
-    borderBottomRightRadius: raios.xl,
-  },
-  linhaTopo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-start',
   },
   identidade: {
-    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: espacamentos.sm + espacamentos.xs,
   },
-  moldura: {
+  placa: {
     width: 48,
     height: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: raios.lg,
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.24)',
+    borderRadius: raios.md,
+    backgroundColor: cores.fundo,
   },
-  escudo: { width: 40, height: 40 },
+  escudo: { width: 38, height: 38 },
   textos: { flex: 1 },
-  linhaAcoes: {
-    marginTop: espacamentos.md,
-  },
+
   acoes: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    justifyContent: 'flex-start',
     gap: espacamentos.sm,
+    marginTop: espacamentos.md,
   },
-  botaoAdmin: {
+  pilula: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: espacamentos.xs,
     borderRadius: raios.pill,
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.24)',
+    borderColor: cores.sobreFaixaContorno,
     paddingHorizontal: espacamentos.sm + espacamentos.xs,
     paddingVertical: espacamentos.sm,
   },
-  textoAdmin: { fontWeight: '700' },
-  pressionado: { opacity: 0.75 },
+  /** a entrada do ADM e a unica acao da faixa: inverte para virar o ponto claro */
+  pilulaSolida: {
+    backgroundColor: cores.fundo,
+    borderColor: cores.fundo,
+  },
+  textoPilula: { fontFamily: fontes.corpoBold },
+  pressionado: { opacity: 0.7 },
 
   status: {
     flexDirection: 'row',
@@ -218,25 +203,23 @@ const styles = StyleSheet.create({
     gap: espacamentos.sm,
     marginTop: espacamentos.md,
     borderRadius: raios.pill,
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.24)',
+    backgroundColor: cores.sobreFaixaTenue,
     paddingHorizontal: espacamentos.sm + espacamentos.xs,
     paddingVertical: espacamentos.xs + espacamentos.xxs,
   },
-  textoStatus: { fontWeight: '700' },
+  textoStatus: { fontFamily: fontes.corpoBold },
   ponto: { width: 8, height: 8, alignItems: 'center', justifyContent: 'center' },
   pontoEco: {
     position: 'absolute',
     width: 8,
     height: 8,
     borderRadius: raios.pill,
-    backgroundColor: cores.sobrePrimaria,
+    backgroundColor: cores.sobreFaixa,
   },
   pontoCheio: {
     width: 8,
     height: 8,
     borderRadius: raios.pill,
-    backgroundColor: cores.sobrePrimaria,
+    backgroundColor: cores.sobreFaixa,
   },
 });

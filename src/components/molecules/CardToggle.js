@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { cores, espacamentos, raios } from '../../theme';
+import { cores, espacamentos, fontes, raios } from '../../theme';
 import { IconButton } from '../atoms/IconButton';
 import { Label } from '../atoms/Label';
 
@@ -60,5 +60,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cartao: { width: 10, height: 14, borderRadius: 2 },
-  numero: { fontWeight: '700' },
+  numero: { fontFamily: fontes.corpoBold },
 });

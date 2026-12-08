@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
     marginTop: espacamentos.sm + espacamentos.xs,
   },
   secaoEventos: { marginTop: espacamentos.md },
-  goleiros: { gap: espacamentos.xs, marginBottom: espacamentos.md },
+  goleiros: { gap: espacamentos.xs },
   listaEventos: { gap: espacamentos.md },
   equipeEventos: { gap: espacamentos.sm },
   linhaEvento: {

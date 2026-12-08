@@ -2,15 +2,18 @@
  * App.js — só a pilha raiz + o container de navegação.
  * Abas, drawer e a pilha do campeonato moram em src/navigation/.
  *
- * As fontes Archivo (display) são carregadas aqui: até ficarem prontas o
- * app mostra uma tela de carregamento, para o texto não "pular" de fonte.
+ * As fontes são carregadas aqui: até ficarem prontas o app mostra uma tela de
+ * carregamento, para o texto não "pular" de fonte.
  */
 // importados arquivo a arquivo de propósito: o import do pacote inteiro
-// (`from '@expo-google-fonts/archivo'`) empacota os 18 pesos, ~2,2 MB.
-import Archivo_600SemiBold from '@expo-google-fonts/archivo/600SemiBold/Archivo_600SemiBold.ttf';
-import Archivo_700Bold from '@expo-google-fonts/archivo/700Bold/Archivo_700Bold.ttf';
-import Archivo_800ExtraBold from '@expo-google-fonts/archivo/800ExtraBold/Archivo_800ExtraBold.ttf';
-import { DarkTheme, NavigationContainer } from '@react-navigation/native';
+// empacota todos os pesos da família.
+import InstrumentSans_400Regular from '@expo-google-fonts/instrument-sans/400Regular/InstrumentSans_400Regular.ttf';
+import InstrumentSans_500Medium from '@expo-google-fonts/instrument-sans/500Medium/InstrumentSans_500Medium.ttf';
+import InstrumentSans_600SemiBold from '@expo-google-fonts/instrument-sans/600SemiBold/InstrumentSans_600SemiBold.ttf';
+import InstrumentSans_700Bold from '@expo-google-fonts/instrument-sans/700Bold/InstrumentSans_700Bold.ttf';
+import Oswald_600SemiBold from '@expo-google-fonts/oswald/600SemiBold/Oswald_600SemiBold.ttf';
+import Oswald_700Bold from '@expo-google-fonts/oswald/700Bold/Oswald_700Bold.ttf';
+import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useEffect } from 'react';
@@ -32,9 +35,9 @@ import { cores } from './src/theme';
 
 const Stack = createNativeStackNavigator();
 const temaNavegacao = {
-  ...DarkTheme,
+  ...DefaultTheme,
   colors: {
-    ...DarkTheme.colors,
+    ...DefaultTheme.colors,
     primary: cores.primaria,
     background: cores.fundo,
     card: cores.superficie,
@@ -46,9 +49,12 @@ const temaNavegacao = {
 
 export default function App() {
   const [fontesProntas] = useFonts({
-    Archivo_600SemiBold,
-    Archivo_700Bold,
-    Archivo_800ExtraBold,
+    InstrumentSans_400Regular,
+    InstrumentSans_500Medium,
+    InstrumentSans_600SemiBold,
+    InstrumentSans_700Bold,
+    Oswald_600SemiBold,
+    Oswald_700Bold,
   });
 
   // limpa uma vez, em segundo plano, as colecoes que a versao local deixou no
@@ -68,7 +74,7 @@ export default function App() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider style={styles.root}>
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
         <NavigationContainer theme={temaNavegacao} style={styles.root}>
           <Stack.Navigator
             id={ID_PILHA_RAIZ}

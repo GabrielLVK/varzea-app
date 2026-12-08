@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { COLUNAS_TABELA, VAGAS_CLASSIFICACAO } from '../../constants/campeonato';
-import { cores, espacamentos, raios } from '../../theme';
+import { cores, espacamentos, fio, fontes, raios } from '../../theme';
 import { Escudo } from '../atoms/Escudo';
 import { Label } from '../atoms/Label';
 
@@ -11,17 +11,16 @@ export const StandingRow = memo(function StandingRow({ linha, ultima = false }) 
 
   return (
     <View style={[styles.linha, ultima && styles.ultima]}>
-      <View
-        style={[styles.faixa, classificado && styles.faixaAtiva]}
-        accessibilityElementsHidden
-      />
-
-      <Label
-        variante="numero"
-        cor={classificado ? cores.primaria : cores.textoSecundario}
-        style={styles.posicao}>
-        {linha.posicao}
-      </Label>
+      {/* quem avanca ganha um disco verde com o numero invertido: distingue por
+          forma e inversao, nao so por cor, entao sobrevive ao daltonismo */}
+      <View style={[styles.posicao, classificado && styles.posicaoClassificada]}>
+        <Label
+          variante="numero"
+          cor={classificado ? cores.sobrePrimaria : cores.textoSecundario}
+          style={classificado ? styles.numeroClassificado : styles.numero}>
+          {linha.posicao}
+        </Label>
+      </View>
 
       <View style={styles.time}>
         <Escudo escudo={linha.escudo} nome={linha.nome} tamanho="pp" redondo />
@@ -33,7 +32,7 @@ export const StandingRow = memo(function StandingRow({ linha, ultima = false }) 
       {COLUNAS_TABELA.map(coluna => (
         <Label
           key={coluna.chave}
-          variante="corpo"
+          variante={coluna.chave === 'pontos' ? 'numero' : 'legenda'}
           cor={coluna.chave === 'pontos' ? cores.texto : cores.textoSecundario}
           style={styles.celula}>
           {linha[coluna.chave]}
@@ -43,35 +42,30 @@ export const StandingRow = memo(function StandingRow({ linha, ultima = false }) 
   );
 });
 
+const DISCO = 26;
+
 const styles = StyleSheet.create({
   linha: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: espacamentos.sm + espacamentos.xs,
-    paddingHorizontal: espacamentos.md,
     paddingVertical: espacamentos.sm + espacamentos.xs,
-    backgroundColor: cores.superficie,
-    borderLeftWidth: 1,
-    borderRightWidth: 1,
     borderBottomWidth: 1,
-    borderColor: cores.borda,
-    overflow: 'hidden',
+    borderBottomColor: fio.linha,
   },
-  ultima: {
-    borderBottomLeftRadius: raios.xl,
-    borderBottomRightRadius: raios.xl,
+  ultima: { borderBottomWidth: 0 },
+
+  posicao: {
+    width: DISCO,
+    height: DISCO,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: raios.pill,
   },
-  faixa: {
-    position: 'absolute',
-    left: 0,
-    width: 4,
-    height: 32,
-    borderTopRightRadius: raios.pill,
-    borderBottomRightRadius: raios.pill,
-    backgroundColor: 'transparent',
-  },
-  faixaAtiva: { backgroundColor: cores.primaria },
-  posicao: { width: 20, textAlign: 'center' },
+  posicaoClassificada: { backgroundColor: cores.primaria },
+  numero: { fontFamily: fontes.corpoBold },
+  numeroClassificado: { fontSize: 14 },
+
   time: {
     flex: 1,
     flexDirection: 'row',

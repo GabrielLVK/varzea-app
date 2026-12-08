@@ -4,6 +4,7 @@ import { Icone } from '../components/atoms/Icone';
 import { Label } from '../components/atoms/Label';
 import { CabecalhoCampeonato } from '../components/organisms/CabecalhoCampeonato';
 import { TorcedorTemplate } from '../components/templates/TorcedorTemplate';
+import { semEsticar } from '../constants/lista';
 import { cores, espacamentos, raios } from '../theme';
 import { voltarAoHub } from '../navigation/acoes';
 
@@ -49,12 +50,12 @@ export function SobreScreen({ navigation }) {
           onAbrirAdmin={() => navigation.navigate('AdminLogin')}
         />
       }>
-      <ScrollView contentContainerStyle={styles.conteudo}>
+      <ScrollView {...semEsticar} contentContainerStyle={styles.conteudo}>
         {SECOES.map(secao => (
           <View key={secao.id} style={styles.cartao}>
             <View style={styles.topo}>
               <View style={styles.icone}>
-                <Icone nome={secao.icone} tamanho={18} cor={cores.primaria} />
+                <Icone nome={secao.icone} tamanho={18} cor={cores.primariaClara} />
               </View>
               <Label variante="subtitulo" style={styles.titulo}>
                 {secao.titulo}

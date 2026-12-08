@@ -20,7 +20,7 @@ export function ProximaPartida({ partida, onAbrir }) {
   return (
     <View style={styles.secao}>
       <View style={styles.card}>
-        <Label variante="rotulo" cor={cores.primaria}>
+        <Label variante="rotulo" cor={cores.primariaClara}>
           Próxima Partida
         </Label>
 
