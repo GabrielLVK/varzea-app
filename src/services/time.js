@@ -1,11 +1,6 @@
 /**
- * Recurso REST /equipes
- *
- * A API chama de "equipe" (o nome que a interface do app já usava); este
- * arquivo segue chamado `time.js` porque é o nome que as telas importam.
- *
- * A colocação na tabela vem da classificação, que é view no servidor — não
- * se guarda posição em lugar nenhum.
+ * Recurso REST /equipes. O arquivo segue chamado `time.js` porque é o nome que
+ * as telas importam. A colocação vem da classificação, que é view no servidor.
  */
 import { apiRequest, resolverImagem } from './api';
 import { obterCampeonatoAtivoId } from './campeonato';

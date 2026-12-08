@@ -1,9 +1,7 @@
 /**
- * Autenticação REST: POST /rpc/login, POST /usuarios, GET /rpc/me
- *
- * Não existe mais credencial no código. O organizador é uma linha da tabela
- * `usuario` no servidor, com a senha guardada só como hash bcrypt — a senha
- * em si não existe em lugar nenhum, nem aqui nem lá.
+ * Autenticação REST: POST /rpc/login, POST /usuarios, GET /rpc/me.
+ * Não existe mais credencial no código: o organizador é uma linha de
+ * `usuario` no servidor, com a senha só como hash bcrypt.
  */
 import { apiRequest } from './api';
 import { limparPerfilLocal } from './perfilLocal';
@@ -46,8 +44,7 @@ export async function registrar({ nome, login: loginEmail, senha }) {
 }
 
 /**
- * Confere a sessão no servidor, não só a existência do token: token vencido
- * ou usuário apagado precisam derrubar a sessão aqui também, senão o painel
+ * Confere a sessão no servidor, não só a existência do token — senão o painel
  * abre e só quebra na primeira ação.
  */
 export async function sessaoAtiva() {

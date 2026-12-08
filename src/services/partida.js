@@ -1,16 +1,7 @@
 /**
- * Recurso REST /partidas e a súmula.
- *
- * Duas mudanças de comportamento que vêm do servidor:
- *
- * 1. Publicar súmula deixou de ser definitivo. `publicarSumula` manda PUT, e
- *    PUT substitui — reenviar corrige o placar. `despublicarSumula` volta a
- *    partida para agendada. No modelo antigo o placar somava contadores e não
- *    tinha volta.
- *
- * 2. A súmula agora diz **quem pegou jogo no gol** (`goleiros`). Antes o gol
- *    sofrido ia para todo jogador marcado como goleiro no elenco, então time
- *    com dois goleiros contava o gol duas vezes.
+ * Recurso REST /partidas e a súmula. Duas mudanças que vêm do servidor:
+ * publicar deixou de ser definitivo (PUT substitui, DELETE volta a agendada),
+ * e a súmula agora diz **quem pegou jogo no gol**.
  */
 import { apiRequest } from './api';
 import { obterCampeonatoAtivoId } from './campeonato';
@@ -108,11 +99,8 @@ const TIPO_API = {
 };
 
 /**
- * O formulário trabalha com um mapa por jogador —
- * `{ [jogadorId]: { gols, assistencias, amarelos, vermelhos } }` — porque é
- * assim que o stepper da tela mexe no estado. A API quer uma lista de
- * eventos. A conversão é aqui, e zeros são descartados: evento com
- * quantidade 0 não é evento.
+ * O formulário trabalha por jogador e a API por evento. A conversão é aqui, e
+ * zeros são descartados: evento com quantidade 0 não é evento.
  */
 function eventosParaLista(eventos = {}) {
   const lista = [];
@@ -132,9 +120,8 @@ function eventosParaLista(eventos = {}) {
 }
 
 /**
- * Inverso de `eventosParaLista`: a API entrega um evento por linha, e a tela
- * de detalhe mostra uma linha por jogador. A volta mora aqui, ao lado da ida,
- * para os dois nomes do mesmo tipo ("gols"/"gol") ficarem num lugar so.
+ * Inverso de `eventosParaLista`, ao lado da ida para os dois nomes do mesmo
+ * tipo ("gols"/"gol") ficarem num lugar só.
  */
 const TIPO_APP = Object.fromEntries(
   Object.entries(TIPO_API).map(([doApp, daApi]) => [daApi, doApp]),
@@ -151,11 +138,8 @@ export function eventosPorJogador(eventos = []) {
 }
 
 /**
- * Publica ou corrige. `goleiros` é a lista de ids de quem pegou jogo no gol.
- *
- * As validações pesadas (soma de gols contra o placar, jogador do elenco,
- * goleiro de verdade) rodam no servidor, dentro de uma transação. A tela só
- * precisa mostrar a mensagem que vier.
+ * Publica ou corrige. `goleiros` são os ids de quem pegou jogo no gol; as
+ * validações pesadas rodam no servidor, em transação.
  */
 export async function publicarSumula(id, { placarMandante, placarVisitante, eventos = {}, goleiros = [] }) {
   const atualizada = await apiRequest(`/partidas/${id}/sumula`, {

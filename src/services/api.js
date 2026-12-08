@@ -1,8 +1,6 @@
 /**
- * Cliente HTTP unico do app. Nenhuma tela chama fetch direto.
- *
- * Nunca logue headers.Authorization: o token e credencial, vale tanto
- * quanto a senha enquanto nao expirar.
+ * Cliente HTTP unico do app — nenhuma tela chama fetch direto.
+ * Nunca logue headers.Authorization: o token vale tanto quanto a senha.
  */
 import { API_PREFIX } from './config';
 import { obterToken, removerToken } from './storage';
@@ -101,16 +99,9 @@ export async function apiRequest(
 /**
  * Envia uma imagem e devolve o caminho dela no servidor.
  *
- * Separado do `apiRequest` porque multipart não é JSON: aqui o corpo é um
- * FormData e o `Content-Type` NÃO é definido à mão — o fetch precisa montar
- * o boundary. Definir manualmente é o erro clássico que faz o servidor
- * responder 400 sem explicar por quê.
- *
- * `uri` é o caminho local que a câmera/galeria devolveu. No React Native o
- * FormData aceita `{ uri, name, type }` e o próprio runtime lê o arquivo.
- *
- * Timeout maior que o das outras chamadas: foto de celular em rede lenta
- * passa fácil dos 15 s.
+ * O `Content-Type` NÃO é definido à mão — o fetch precisa montar o boundary do
+ * multipart, e definir manualmente faz o servidor responder 400 sem explicar.
+ * No React Native o FormData aceita `{ uri, name, type }`.
  */
 export async function enviarImagem(uri, { timeoutMs = 60000 } = {}) {
   if (!uri) return null;
@@ -165,11 +156,9 @@ export async function enviarImagem(uri, { timeoutMs = 60000 } = {}) {
 }
 
 /**
- * Resolve a imagem antes de salvar o cadastro.
- *
- * A câmera devolve `file:///...`, que só existe naquele aparelho — precisa
- * subir. Caminho que já é do servidor ("/uploads/...") passa reto, senão
- * reeditar um jogador duplicaria a imagem a cada salvamento.
+ * Resolve a imagem antes de salvar o cadastro. A câmera devolve `file:///...`,
+ * que só existe naquele aparelho. Caminho que já é do servidor passa reto,
+ * senão reeditar um jogador duplicaria a imagem a cada salvamento.
  */
 export async function resolverImagem(valor) {
   if (!valor) return null;

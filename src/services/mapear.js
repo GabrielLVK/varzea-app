@@ -1,16 +1,7 @@
 /**
- * Tradução entre o formato da API e o formato das telas.
- *
- * O backend fala a convenção do padrão desenvweb2026: `id_equipe`,
- * `equipe_nome`, `gols_sofridos`, snake_case. As telas deste app já falam
- * `id`, `time`, `golsSofridos`, camelCase.
- *
- * A tradução mora aqui, num lugar só, em vez de o backend se dobrar ao app
- * ou cada tela conhecer dois nomes para a mesma coisa. Trocar um nome de
- * campo na API passa a ser mudança de uma linha.
- *
- * `urlDeImagem` entra aqui também: a API guarda caminho relativo, e o
- * componente `<Image>` precisa de URL absoluta.
+ * Tradução entre o formato da API (`id_equipe`, `gols_sofridos`, snake_case) e
+ * o das telas (`id`, `golsSofridos`, camelCase). Num lugar só, então trocar
+ * um nome de campo na API é mudança de uma linha.
  */
 import { urlDeImagem } from './config';
 

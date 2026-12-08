@@ -1,13 +1,7 @@
 /**
- * Classificação e rankings — todos vindos de view no servidor.
- *
- * `listarLideres` e `listarDestaques` fazem **uma** chamada cada. No modelo
- * local eram 5 e 2 leituras paralelas, o que era grátis; em HTTP seriam 5 e 2
- * round-trips, então o backend serve o pacote montado.
- *
- * `melhorDefesa` agora só considera goleiro que pegou jogo e ordena por média
- * de gols sofridos. Antes, goleiro recém-cadastrado tinha 0 sofridos e
- * ganhava a melhor defesa sem nunca ter entrado em campo.
+ * Classificação e rankings, todos de view no servidor. `listarLideres` e
+ * `listarDestaques` fazem **uma** chamada cada: em HTTP, 5 e 2 round-trips
+ * seriam pior que as leituras locais paralelas de antes.
  */
 import { apiRequest } from './api';
 import { obterCampeonatoAtivoId } from './campeonato';

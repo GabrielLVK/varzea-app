@@ -1,16 +1,8 @@
 /**
- * Preferências.
- *
- * Duas naturezas diferentes, atrás de uma assinatura só — a tela de
- * configurações continua tratando tudo como um mapa de switches:
- *
- *   notificacoes, lembreteProximaPartida  -> do APARELHO (AsyncStorage).
- *       Não pertencem à conta nem à competição: avisar é escolha de quem
- *       segura o celular. Sobrevivem ao logout.
- *
- *   campeonatoFinalizado                  -> do SERVIDOR (coluna `finalizado`).
- *       Era preferência local, e estava errado: se o campeonato acabou, acabou
- *       para todo mundo, não só no aparelho de quem marcou. Virou PATCH.
+ * Preferências, duas naturezas atrás de uma assinatura só:
+ * `notificacoes` e `lembreteProximaPartida` são do APARELHO (AsyncStorage);
+ * `campeonatoFinalizado` é do SERVIDOR — se o campeonato acabou, acabou para
+ * todo mundo, não só no aparelho de quem marcou.
  */
 import { atualizarCampeonato, obterCampeonatoAtivo } from './campeonato';
 import { obterLocal, salvarLocal } from './storage';

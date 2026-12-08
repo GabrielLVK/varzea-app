@@ -51,12 +51,8 @@ export default function App() {
     Archivo_800ExtraBold,
   });
 
-  /**
-   * Antes da API, time/jogador/partida moravam no AsyncStorage. Quem atualiza
-   * o app traz essas colecoes sem nenhum leitor. Limpa uma vez, em segundo
-   * plano: nao atrasa a primeira tela, e se falhar tenta no proximo start,
-   * porque a marca de "ja limpei" so e gravada no fim.
-   */
+  // limpa uma vez, em segundo plano, as colecoes que a versao local deixou no
+  // AsyncStorage; se falhar, tenta no proximo start
   useEffect(() => {
     limparDadosLegados().catch(() => {});
   }, []);

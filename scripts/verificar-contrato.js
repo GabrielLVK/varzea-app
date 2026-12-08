@@ -1,22 +1,10 @@
 /**
- * Verificacao de contrato: o app e a API falam a mesma lingua?
+ * Contrato entre o app e a API: as chaves esperadas saem do proprio
+ * `mapear.js`. Campo que a API deixa de mandar vira `undefined` e a tela so
+ * mostra vazio, sem erro — teste de API nao pega isso.
  *
- * O app nao le a resposta da API direto — ele passa por `src/services/mapear.js`,
- * que traduz `id_equipe` para `id`, `gols_sofridos` para `golsSofridos`. Se a API
- * deixar de mandar um campo, o mapeamento nao quebra: devolve `undefined`, a tela
- * mostra vazio e ninguem ve erro nenhum. Esse e o tipo de defeito que teste de
- * API nao pega, porque do lado da API esta tudo certo.
- *
- * Entao este script le as chaves que o mapeador espera (do proprio arquivo, nao
- * de uma lista que eu mantenha a mao), cria um campeonato de verdade pela API,
- * publica uma sumula, e confere campo por campo o que voltou. No fim apaga o
- * campeonato que criou.
- *
- * Uso:
- *   node scripts/verificar-contrato.js
- *
- * Credencial: variaveis API_LOGIN / API_SENHA. Sem elas, tenta o .env do
- * ../varzea-api (ambiente local). Nada e gravado em disco.
+ * Uso: node scripts/verificar-contrato.js
+ * Credencial: API_LOGIN / API_SENHA, ou o .env do ../varzea-api.
  */
 const fs = require('fs');
 const path = require('path');
@@ -324,12 +312,8 @@ async function main() {
       `latitude veio ${typeof listaPartidas[0].latitude}`,
     );
 
-    /**
-     * Ida e volta da sumula. O formulario do organizador abre preenchido com o
-     * que o servidor devolve, entao o que voltou tem que ser identico ao que
-     * foi enviado: se um evento se perder na volta, corrigir uma sumula apagaria
-     * esse evento sem ninguem perceber.
-     */
+    // o formulario abre preenchido com o que o servidor devolve: evento que se
+    // perca na volta seria apagado na proxima correcao
     const assinatura = lista =>
       lista
         .map(e => `${e.id_jogador}:${e.tipo}:${e.quantidade}`)

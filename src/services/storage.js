@@ -1,13 +1,8 @@
 /**
- * Duas gavetas de proposito diferente:
- *
- *   1. Segredo (o token) -> expo-secure-store, que usa o Keychain no iOS e o
- *      EncryptedSharedPreferences no Android.
- *   2. Dado local nao secreto (usuario, preferencias, foto, colecoes) ->
- *      AsyncStorage, que e um arquivo de chave/valor comum.
- *
- * Senha nunca e gravada. So este arquivo sabe qual gaveta e qual: quem chama
- * pede salvarLocal/obterLocal e nao conhece SecureStore.
+ * Duas gavetas: o token vai para o expo-secure-store (Keychain no iOS,
+ * EncryptedSharedPreferences no Android); o resto — usuario, preferencias,
+ * foto — para o AsyncStorage. Senha nunca e gravada, e so este arquivo
+ * conhece o SecureStore.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
@@ -101,11 +96,8 @@ export async function removerLocal(chave) {
 // --- limpeza de dado antigo ------------------------------------------------
 
 /**
- * Apaga as colecoes que a versao anterior guardava no aparelho.
- *
- * Antes da API, time/jogador/partida/classificacao viviam aqui. Quem atualiza
- * o app traz esse lixo no AsyncStorage, agora sem nenhum leitor. Isso roda uma
- * vez e limpa — sem isso o dado fica ocupando espaco para sempre.
+ * Apaga as colecoes que a versao local guardava no aparelho (time, jogador,
+ * partida, classificacao), hoje sem nenhum leitor. Roda uma vez.
  */
 const CHAVES_LEGADAS = [
   'varzea_times',

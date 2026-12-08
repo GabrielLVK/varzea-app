@@ -2,14 +2,8 @@
  * Recurso REST /campeonatos.
  *
  * Uma coisa continua local de propósito: **qual campeonato está selecionado**.
- * Isso não é estado do servidor, é escolha do aparelho — dois organizadores
- * podem estar olhando competições diferentes ao mesmo tempo, e reabrir o app
- * deve voltar onde você estava. Então o id fica no AsyncStorage, como o
- * token e as preferências; a lista é que vem da API.
- *
- * Sumiram daqui, e não voltam: os seeds, a migração de dado legado e os
- * helpers `obterColecaoCampeonato`/`salvarColecaoCampeonato`. Escopo por
- * campeonato agora é `?id_campeonato=` na query.
+ * Não é estado do servidor, é escolha do aparelho. Escopo por campeonato agora
+ * é `?id_campeonato=` na query.
  */
 import { apiRequest, resolverImagem } from './api';
 import { mapearCampeonato, mapearLista } from './mapear';

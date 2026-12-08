@@ -51,12 +51,8 @@ export function FormSumula({
   const partida = partidas.find(item => item.id === partidaId);
   const publicada = partida?.status === STATUS_PARTIDA.finalizado;
 
-  /**
-   * Partida ja publicada abre com a sumula gravada no formulario, para corrigir
-   * ser editar o que esta la — e nao digitar tudo de novo e arriscar derrubar
-   * um evento por esquecimento. A sumula chega depois da selecao (vem da rede),
-   * entao e efeito, nao estado inicial.
-   */
+  // partida publicada abre preenchida, para corrigir ser editar e nao digitar
+  // de novo; a sumula chega depois da selecao, por isso efeito
   useEffect(() => {
     if (!sumula || sumula.partidaId !== partidaId) return;
     setPlacarMandante(String(sumula.placarMandante ?? ''));
@@ -81,15 +77,9 @@ export function FormSumula({
   };
 
   /**
-   * Um goleiro por equipe, obrigatorio quando a equipe tem goleiro cadastrado.
-   *
-   * E este campo que diz de quem e o gol sofrido. Sem ele a partida nao conta
-   * para o ranking de defesa, e deixar passar em silencio seria perder o dado
-   * sem ninguem notar. Equipe que nao cadastrou goleiro nao tem o que escolher,
-   * entao ali o aviso toma o lugar da trava.
-   *
-   * Um por equipe porque o gol sofrido vai inteiro para cada goleiro escalado:
-   * marcar dois na mesma partida pioraria a media dos dois.
+   * Um goleiro por equipe, obrigatorio quando a equipe tem goleiro cadastrado:
+   * e este campo que diz de quem e o gol sofrido. Um so porque o gol sofrido
+   * vai inteiro para cada goleiro escalado.
    */
   for (const grupo of grupos) {
     erros[campoGoleiro(grupo.timeId)] =

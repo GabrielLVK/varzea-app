@@ -1,10 +1,7 @@
 /**
- * Recurso REST /jogadores
- *
- * Gol, assistência, cartão e gol sofrido não são mais campos editáveis do
- * jogador: saem da súmula, somados por view no servidor. Por isso
- * `atualizarJogador` não recebe mais `gols` nem `assistencias` — corrigir
- * número agora é corrigir a súmula da partida, que é onde o fato aconteceu.
+ * Recurso REST /jogadores. Gol, assistência e cartão não são mais campos
+ * editáveis: saem da súmula, somados por view no servidor. Corrigir número
+ * agora é corrigir a súmula da partida.
  */
 import { apiRequest, resolverImagem } from './api';
 import { obterCampeonatoAtivoId } from './campeonato';
