@@ -1,85 +1,72 @@
 /**
- * Preferencias do aparelho — nao sao segredo e nao pertencem a conta.
- * Sobrevivem ao logout; o token nao.
+ * Preferências.
+ *
+ * Duas naturezas diferentes, atrás de uma assinatura só — a tela de
+ * configurações continua tratando tudo como um mapa de switches:
+ *
+ *   notificacoes, lembreteProximaPartida  -> do APARELHO (AsyncStorage).
+ *       Não pertencem à conta nem à competição: avisar é escolha de quem
+ *       segura o celular. Sobrevivem ao logout.
+ *
+ *   campeonatoFinalizado                  -> do SERVIDOR (coluna `finalizado`).
+ *       Era preferência local, e estava errado: se o campeonato acabou, acabou
+ *       para todo mundo, não só no aparelho de quem marcou. Virou PATCH.
  */
+import { atualizarCampeonato, obterCampeonatoAtivo } from './campeonato';
 import { obterLocal, salvarLocal } from './storage';
-import {
-  ID_CAMPEONAMENTO_PADRAO,
-  obterCampeonatoAtivoId,
-} from './campeonato';
 
 const CHAVE = 'varzea_prefs';
-const chaveFinalizacao = campeonatoId =>
-  `varzea_campeonato_finalizado_${campeonatoId}`;
-const PREFS_GLOBAIS_PADRAO = {
+
+const PREFS_APARELHO_PADRAO = {
   notificacoes: true,
   lembreteProximaPartida: true,
 };
 
 export const PREFS_PADRAO = {
-  notificacoes: true,
-  lembreteProximaPartida: true,
+  ...PREFS_APARELHO_PADRAO,
   campeonatoFinalizado: false,
 };
 
 export async function obterPreferencias() {
-  const gravadas = await obterLocal(CHAVE);
-  const campeonatoId = await obterCampeonatoAtivoId();
-  let campeonatoFinalizado = await obterLocal(chaveFinalizacao(campeonatoId));
-
-  if (
-    campeonatoFinalizado === null &&
-    campeonatoId === ID_CAMPEONAMENTO_PADRAO &&
-    gravadas?.campeonatoFinalizado !== undefined
-  ) {
-    campeonatoFinalizado = Boolean(gravadas.campeonatoFinalizado);
-    await salvarLocal(chaveFinalizacao(campeonatoId), campeonatoFinalizado);
-  }
+  const [gravadas, campeonato] = await Promise.all([
+    obterLocal(CHAVE),
+    obterCampeonatoAtivo().catch(() => null),
+  ]);
 
   return {
-    ...PREFS_PADRAO,
+    ...PREFS_APARELHO_PADRAO,
     ...(gravadas || {}),
-    campeonatoFinalizado:
-      campeonatoFinalizado ?? PREFS_PADRAO.campeonatoFinalizado,
+    campeonatoFinalizado: campeonato?.finalizado ?? false,
   };
 }
 
 /**
- * Grava em fila: ler-alterar-gravar nao e atomico, e dois toques rapidos
- * em switches diferentes poderiam perder uma das mudancas.
+ * Grava em fila: ler-alterar-gravar não é atômico, e dois toques rápidos em
+ * switches diferentes poderiam perder uma das mudanças.
  */
 let fila = Promise.resolve();
 
 export function salvarPreferencias(prefs) {
   fila = fila.then(async () => {
-    const atual = await obterPreferencias();
-    const proxima = { ...atual, ...prefs };
-    const gravadas = (await obterLocal(CHAVE)) || {};
-    const legado = gravadas.campeonatoFinalizado;
-    const preferenciasGlobais = { ...gravadas };
-    delete preferenciasGlobais.campeonatoFinalizado;
-    const { campeonatoFinalizado, ...preferenciasAtualizadas } = prefs;
-    if (legado !== undefined) {
-      const finalizacaoLegada = await obterLocal(
-        chaveFinalizacao(ID_CAMPEONAMENTO_PADRAO),
-      );
-      if (finalizacaoLegada === null) {
-        await salvarLocal(
-          chaveFinalizacao(ID_CAMPEONAMENTO_PADRAO),
-          Boolean(legado),
-        );
+    const { campeonatoFinalizado, ...doAparelho } = prefs;
+
+    if (Object.keys(doAparelho).length > 0) {
+      const gravadas = (await obterLocal(CHAVE)) || {};
+      await salvarLocal(CHAVE, {
+        ...PREFS_APARELHO_PADRAO,
+        ...gravadas,
+        ...doAparelho,
+      });
+    }
+
+    if (campeonatoFinalizado !== undefined) {
+      const campeonato = await obterCampeonatoAtivo();
+      if (campeonato) {
+        await atualizarCampeonato(campeonato.id, { finalizado: campeonatoFinalizado });
       }
     }
-    await salvarLocal(CHAVE, {
-      ...PREFS_GLOBAIS_PADRAO,
-      ...preferenciasGlobais,
-      ...preferenciasAtualizadas,
-    });
-    if (campeonatoFinalizado !== undefined) {
-      const id = await obterCampeonatoAtivoId();
-      await salvarLocal(chaveFinalizacao(id), campeonatoFinalizado);
-    }
-    return proxima;
+
+    return obterPreferencias();
   });
   return fila;
 }

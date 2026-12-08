@@ -98,30 +98,32 @@ export async function removerLocal(chave) {
   await AsyncStorage.removeItem(chave);
 }
 
-// --- colecoes do campeonato ------------------------------------------------
+// --- limpeza de dado antigo ------------------------------------------------
 
 /**
- * Le a colecao. Na primeira vez grava o seed recebido, para que o app ja
- * abra com o campeonato montado.
+ * Apaga as colecoes que a versao anterior guardava no aparelho.
+ *
+ * Antes da API, time/jogador/partida/classificacao viviam aqui. Quem atualiza
+ * o app traz esse lixo no AsyncStorage, agora sem nenhum leitor. Isso roda uma
+ * vez e limpa — sem isso o dado fica ocupando espaco para sempre.
  */
-export async function obterColecao(chave, seed = []) {
-  const bruto = await AsyncStorage.getItem(chave);
-  if (bruto === null) {
-    await AsyncStorage.setItem(chave, JSON.stringify(seed));
-    return seed;
-  }
-  try {
-    return JSON.parse(bruto);
-  } catch {
-    return seed;
-  }
-}
+const CHAVES_LEGADAS = [
+  'varzea_times',
+  'varzea_jogadores',
+  'varzea_partidas',
+  'varzea_classificacao',
+  'varzea_campeonatos',
+];
+const CHAVE_LIMPEZA = 'varzea_limpeza_local_v1';
 
-export async function salvarColecao(chave, valor) {
-  await AsyncStorage.setItem(chave, JSON.stringify(valor));
-  return valor;
-}
+export async function limparDadosLegados() {
+  if (await AsyncStorage.getItem(CHAVE_LIMPEZA)) return false;
 
-export async function limparColecoes(chaves) {
-  await AsyncStorage.multiRemove(chaves);
+  const legadasDeFinalizacao = (await AsyncStorage.getAllKeys()).filter(chave =>
+    chave.startsWith('varzea_campeonato_finalizado_'),
+  );
+
+  await AsyncStorage.multiRemove([...CHAVES_LEGADAS, ...legadasDeFinalizacao]);
+  await AsyncStorage.setItem(CHAVE_LIMPEZA, '1');
+  return true;
 }
