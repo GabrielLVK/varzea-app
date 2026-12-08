@@ -187,7 +187,7 @@ partida, e não para todo jogador cadastrado como goleiro.
 ### Verificação do contrato
 
 ```bash
-node scripts/verificar-contrato.js   # precisa da API no ar
+npm test   # precisa da API no ar
 ```
 
 Cria um campeonato pela própria API, publica uma súmula, confere campo por campo
