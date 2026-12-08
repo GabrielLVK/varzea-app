@@ -71,26 +71,6 @@ export function validarIdade(valor) {
   return null;
 }
 
-export function validarAssistencias(valor) {
-  const texto = String(valor ?? '').trim();
-  if (!texto) return 'Informe o número de assistências.';
-  const numero = Number(texto);
-  if (!Number.isInteger(numero)) {
-    return 'O número de assistências deve ser inteiro.';
-  }
-  if (numero < 0) return 'As assistências não podem ser negativas.';
-  return null;
-}
-
-export function validarGols(valor) {
-  const texto = String(valor ?? '').trim();
-  if (!texto) return 'Informe o número de gols.';
-  const numero = Number(texto);
-  if (!Number.isInteger(numero)) return 'O número de gols deve ser inteiro.';
-  if (numero < 0) return 'Os gols não podem ser negativos.';
-  return null;
-}
-
 export function validarPlacar(valor) {
   const texto = String(valor ?? '').trim();
   if (texto === '') return 'Informe o placar.';
